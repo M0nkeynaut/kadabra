@@ -44,7 +44,7 @@ Danach `http://localhost:8765/mini-tinkercad.html` aufrufen.
 | Auf Ebene legen | D |
 | Einpassen | F |
 
-Alle Tastenkürzel zeigt der ?-Knopf in der App.
+Alle Tastenkürzel zeigt der ?-Knopf in der App. Die ausführliche Anleitung mit Tipps zum Konstruieren, zu Toleranzen und zum 3D-Druck steht in [anleitung.html](anleitung.html) und ist in der App über den Knopf „Anleitung“ erreichbar.
 
 ## Hinweise
 

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anleitung · Mini-Tinkercad</title>
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,"Segoe UI",sans-serif;font-size:15px;line-height:1.6;color:#1f2d3d;background:#f4f6f9}
+.wrap{display:grid;grid-template-columns:250px 1fr;max-width:1180px;margin:0 auto;gap:32px;padding:24px}
+nav{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;background:#fff;border:1px solid #d9e0e8;border-radius:10px;padding:14px 16px;font-size:13.5px}
+nav b{display:block;margin:10px 0 4px;color:#667;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}
+nav b:first-child{margin-top:0}
+nav a{display:block;color:#1f2d3d;text-decoration:none;padding:2px 0}
+nav a:hover{color:#1d6fd8}
+main{background:#fff;border:1px solid #d9e0e8;border-radius:10px;padding:28px 40px 48px;min-width:0}
+h1{font-size:26px;margin:0 0 6px;color:#1d6fd8}
+h2{font-size:20px;margin:40px 0 10px;padding-top:12px;border-top:1px solid #eef1f5}
+h3{font-size:16px;margin:24px 0 6px}
+p,li{max-width:72ch}
+ul,ol{padding-left:22px}
+li{margin:3px 0}
+.lead{color:#556;font-size:16px;margin-top:0}
+.note{background:#fff8e6;border:1px solid #f1d58a;border-radius:8px;padding:12px 16px;margin:16px 0}
+.tip{background:#eef6ff;border:1px solid #bcd6f5;border-radius:8px;padding:12px 16px;margin:16px 0}
+.tip p,.note p{margin:4px 0}
+table{border-collapse:collapse;width:100%;margin:10px 0 16px;font-size:14px}
+th,td{text-align:left;border-bottom:1px solid #eef1f5;padding:6px 8px;vertical-align:top}
+th{background:#f6f8fb;font-weight:600}
+td:first-child{white-space:nowrap}
+kbd{background:#eef1f5;border:1px solid #cfd6df;border-radius:4px;padding:0 5px;font-size:12.5px;font-family:inherit;white-space:nowrap}
+code{background:#f1f3f6;border-radius:4px;padding:0 4px;font-size:13.5px}
+.back{display:inline-block;margin-bottom:18px;color:#1d6fd8;text-decoration:none;font-size:14px}
+@media (max-width:860px){.wrap{grid-template-columns:1fr}nav{position:static;max-height:none}main{padding:20px}}
+@media print{nav,.back{display:none}.wrap{display:block;padding:0}main{border:0;padding:0}h2{break-after:avoid}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <b>Bedienung</b>
+  <a href="#start">Starten und Speichern</a>
+  <a href="#oberflaeche">Die Oberfläche</a>
+  <a href="#ansicht">Ansicht steuern</a>
+  <a href="#formen">Formen hinzufügen</a>
+  <a href="#auswahl">Auswählen</a>
+  <a href="#verschieben">Verschieben und Raster</a>
+  <a href="#groesse">Größe und Drehung</a>
+  <a href="#bohrung">Körper, Bohrungen, Gruppen</a>
+  <a href="#anordnen">Ausrichten, Spiegeln, Duplizieren</a>
+  <a href="#text">Text</a>
+  <a href="#faerben">Färben</a>
+  <a href="#export">Export und Import</a>
+  <a href="#tasten">Alle Tastenkürzel</a>
+  <b>Tipps</b>
+  <a href="#cad">Konstruieren</a>
+  <a href="#masse">Maße und Toleranzen</a>
+  <a href="#druck">3D-Druck</a>
+  <a href="#mehrfarbig">Mehrfarbig drucken</a>
+  <a href="#beispiele">Beispiele Schritt für Schritt</a>
+  <b>Sonstiges</b>
+  <a href="#grenzen">Grenzen und Probleme</a>
+  <a href="#hinweis">Über das Projekt</a>
+</nav>
+<main>
+<a class="back" href="mini-tinkercad.html">← Zurück zu Mini-Tinkercad</a>
+<h1>Mini-Tinkercad Anleitung</h1>
+<p class="lead">Diese Seite beschreibt die gesamte Bedienung und sammelt Tipps zum Konstruieren und zum 3D-Druck. Sie lässt sich auch ausdrucken.</p>
+
+<h2 id="start">Starten und Speichern</h2>
+<p>Mini-Tinkercad ist eine einzelne HTML-Datei. Du öffnest sie per Doppelklick in Chrome, Edge oder Firefox oder über den Webserver im Heimnetz. Es braucht keine Installation und keine Internetverbindung.</p>
+<p>Die Szene wird bei jeder Änderung automatisch im Browser gespeichert. Beim nächsten Öffnen ist sie wieder da. Diese Speicherung gilt aber nur für genau diese Adresse und diesen Browser. Die per Doppelklick geöffnete Datei und die Version auf dem Server teilen sich ihre Szene also nicht, und das Löschen der Browserdaten löscht auch die Szene.</p>
+<p>Für alles, was du behalten willst, nimm deshalb <b>Speichern</b> (<kbd>Strg</kbd>+<kbd>S</kbd>). Das lädt eine Projektdatei <code>projekt.mtc.json</code> herunter, die du mit <b>Öffnen</b> wieder lädst, auch auf einem anderen Rechner. <b>Neu</b> verwirft die aktuelle Szene nach einer Rückfrage.</p>
+
+<h2 id="oberflaeche">Die Oberfläche</h2>
+<table>
+<tr><th>Bereich</th><th>Inhalt</th></tr>
+<tr><td>Werkzeugleiste oben</td><td>Rückgängig/Wiederholen, Gruppieren und Aufheben, Duplizieren, Auf Ebene, Löschen, Färben, Rastergröße, Neu/Öffnen/Speichern, STL-Import, Export als STL oder 3MF, Hilfe und Anleitung</td></tr>
+<tr><td>Formenleiste links</td><td>Würfel, Zylinder, Kugel, Kegel, Pyramide, Keil, Text sowie Bohrung-Würfel und Bohrung-Zylinder</td></tr>
+<tr><td>3D-Ansicht in der Mitte</td><td>Arbeitsebene mit 10-mm-Raster (dickere Linien alle 50 mm). Die rote Linie ist die X-Achse, die grüne die Y-Achse. Oben links liegen die Ansichtsknöpfe.</td></tr>
+<tr><td>Eigenschaften rechts</td><td>Alle Werte des ausgewählten Objekts: Körper/Bohrung, Farbe, Durchmesser, Größe, Position, Drehung, Spiegeln. Im Färbe-Modus stehen hier die Malwerkzeuge.</td></tr>
+<tr><td>Statusleiste unten</td><td>Außenmaß der Auswahl, Durchmesser, Mausposition auf der Ebene und während des Ziehens die aktuelle Änderung</td></tr>
+</table>
+<p>Alle Maße sind in Millimetern, Winkel in Grad. Die Arbeitsebene ist standardmäßig 200 × 200 mm groß. Ist nichts ausgewählt, kannst du ihre Größe rechts an dein Druckbett anpassen.</p>
+
+<h2 id="ansicht">Ansicht steuern</h2>
+<table>
+<tr><th>Aktion</th><th>Maus / Taste</th></tr>
+<tr><td>Ansicht drehen</td><td>Rechte Maustaste gedrückt halten und ziehen</td></tr>
+<tr><td>Ansicht verschieben</td><td>Mittlere Maustaste ziehen oder <kbd>Umschalt</kbd> + rechte Maustaste</td></tr>
+<tr><td>Zoomen</td><td>Mausrad</td></tr>
+<tr><td>Auf Auswahl einpassen</td><td><kbd>F</kbd> oder Knopf „Einpassen“ (ohne Auswahl: ganze Szene)</td></tr>
+<tr><td>Feste Ansichten</td><td>Knöpfe Iso, Oben, Vorne, Rechts</td></tr>
+</table>
+<div class="tip"><p>Zum genauen Ausrichten von Teilen hilft die Ansicht „Oben“ oder „Vorne“. Darin sieht man sofort, ob zwei Kanten bündig sind.</p></div>
+
+<h2 id="formen">Formen hinzufügen</h2>
+<p>Ein Klick auf eine Form in der linken Leiste setzt sie in die Mitte der aktuellen Ansicht. Alternativ ziehst du die Form mit der Maus an die gewünschte Stelle der Arbeitsebene. Neue Formen sind 20 × 20 × 20 mm groß und stehen auf der Ebene. Text ist 15 mm hoch und 5 mm dick.</p>
+<p>Fertige Modelle aus dem Internet oder aus anderen Programmen holst du mit <b>STL importieren</b> oder per Drag-and-drop einer STL-Datei auf die 3D-Ansicht in die Szene. Sie lassen sich danach wie jede andere Form verschieben, skalieren, bemalen und mit Bohrungen bearbeiten.</p>
+
+<h2 id="auswahl">Auswählen</h2>
+<ul>
+<li>Linksklick auf ein Objekt wählt es aus. Es wird heller dargestellt und bekommt einen blauen Rahmen.</li>
+<li><kbd>Umschalt</kbd> + Klick fügt Objekte zur Auswahl hinzu oder nimmt sie heraus.</li>
+<li>Auf leerer Fläche mit der linken Maustaste einen Rahmen aufziehen wählt alle Objekte, deren Mitte im Rahmen liegt.</li>
+<li><kbd>Strg</kbd>+<kbd>A</kbd> wählt alles aus, <kbd>Esc</kbd> oder ein Klick ins Leere hebt die Auswahl auf.</li>
+</ul>
+
+<h2 id="verschieben">Verschieben und Raster</h2>
+<p>Ein ausgewähltes Objekt ziehst du mit der linken Maustaste über die Ebene. Dabei rastet es am eingestellten Raster ein (Auswahl oben, 0,1 bis 10 mm). Mit gedrückter <kbd>Strg</kbd>-Taste bewegst du es stattdessen nach oben oder unten. Dasselbe geht mit dem dunklen Griff über dem Objekt.</p>
+<p>Mit den Pfeiltasten verschiebst du um einen Rasterschritt in X und Y, mit <kbd>Bild↑</kbd> und <kbd>Bild↓</kbd> in Z. Mit zusätzlich gedrückter <kbd>Umschalt</kbd>-Taste ist der Schritt zehnmal so groß.</p>
+<p>Exakte Werte gibst du rechts unter „Position – Mitte“ ein. Gemeint ist die Mitte des Objekts. Darunter steht die Unterkante, also die Z-Höhe des tiefsten Punkts. <b>Auf Ebene</b> (<kbd>D</kbd>) setzt die Unterkante aller ausgewählten Objekte auf Z = 0.</p>
+<div class="tip"><p>Für Grobarbeit eignen sich 1 oder 5 mm Raster, für kleine Teile und Passungen 0,5 oder 0,1 mm. Das Raster gilt auch für die Größengriffe.</p></div>
+
+<h2 id="groesse">Größe und Drehung</h2>
+<h3>Mit den Griffen</h3>
+<p>Ist genau ein Objekt ausgewählt, zeigt es Griffe:</p>
+<table>
+<tr><th>Griff</th><th>Wirkung</th></tr>
+<tr><td>Weiße Quadrate an den unteren Ecken</td><td>Breite und Tiefe gleichzeitig ändern. Die gegenüberliegende Ecke bleibt stehen.</td></tr>
+<tr><td>Weiße Quadrate an den unteren Kantenmitten</td><td>Nur Breite oder nur Tiefe ändern</td></tr>
+<tr><td>Weißes Quadrat oben in der Mitte</td><td>Höhe ändern, die Unterkante bleibt liegen</td></tr>
+<tr><td>Dunkler Punkt über dem Objekt</td><td>Anheben oder absenken</td></tr>
+<tr><td>Rote, grüne, blaue Bögen</td><td>Drehen um die X-, Y- oder Z-Achse in 15°-Schritten</td></tr>
+</table>
+<p>Hältst du beim Ziehen eines Größengriffs <kbd>Umschalt</kbd> gedrückt, wird proportional in alle Richtungen skaliert. Beim Drehen sorgt <kbd>Umschalt</kbd> für 1°-Schritte. Die Statusleiste zeigt währenddessen die aktuellen Werte.</p>
+<h3>Mit Zahlen</h3>
+<p>Unter „Größe“ gibst du X, Y und Z direkt ein und bestätigst mit <kbd>Enter</kbd>. Mit dem Häkchen „Proportional skalieren“ ändern sich alle drei Werte im gleichen Verhältnis. Unter „Drehung“ stehen die Winkel um X, Y und Z, die Knöpfe „+90°“ drehen in Viertelschritten.</p>
+<h3>Durchmesser</h3>
+<p>Zylinder, Kegel und Kugel haben oben im Eigenschaften-Feld ein Feld <b>Durchmesser</b>. Für ein rundes Loch reicht also: Bohrung-Zylinder einfügen, Durchmesser eintippen, <kbd>Enter</kbd>. Bei einer Kugel ändert der Durchmesser alle drei Maße, bei Zylinder und Kegel bleibt die Höhe erhalten. Die Unterkante bleibt jeweils liegen. Markierst du mehrere runde Objekte, setzt eine Eingabe alle auf denselben Durchmesser. Ein leeres Feld mit „oval“ bedeutet, dass Breite und Tiefe verschieden sind.</p>
+
+<h2 id="bohrung">Körper, Bohrungen und Gruppen</h2>
+<p>Jedes Objekt ist entweder ein <b>Körper</b> (Material) oder eine <b>Bohrung</b> (wird weggenommen). Umschalten kannst du rechts mit „Körper/Bohrung“ oder mit <kbd>H</kbd>. Bohrungen sind grau und durchscheinend.</p>
+<p>Erst beim <b>Gruppieren</b> (<kbd>Strg</kbd>+<kbd>G</kbd>) wird gerechnet: Alle Körper der Auswahl werden vereinigt, danach werden alle Bohrungen davon abgezogen. Das Ergebnis ist ein neues Objekt, das du wie jede Form verschieben, skalieren und erneut gruppieren kannst. Besteht eine Auswahl nur aus Bohrungen, entsteht eine Bohrungsgruppe, praktisch für komplizierte Aussparungen, die man mehrfach braucht.</p>
+<p><b>Aufheben</b> (<kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>G</kbd>) zerlegt eine Gruppe wieder in ihre Teile, auch wenn sie inzwischen verschoben, gedreht, skaliert oder gespiegelt wurde.</p>
+<p>Gruppen behalten die Farben ihrer Teile. Stellst du für eine Gruppe eine Farbe ein, wird sie einfarbig. Mit dem Häkchen „Farben der Teile behalten“ bekommst du die Teilfarben zurück.</p>
+<div class="note"><p>Nicht gruppierte Bohrungen werden beim Export ignoriert. Wer vergisst zu gruppieren, bekommt ein Teil ohne Loch.</p></div>
+
+<h2 id="anordnen">Ausrichten, Spiegeln, Duplizieren</h2>
+<p><b>Ausrichten:</b> Bei mehreren ausgewählten Objekten erscheinen rechts Knöpfe, um sie links, mittig oder rechts (X), vorne, mittig oder hinten (Y) sowie unten, mittig oder oben (Z) bündig auszurichten. Maßgeblich ist der gemeinsame Rahmen aller Objekte.</p>
+<p><b>Spiegeln:</b> Die Knöpfe „⇋ X / Y / Z“ spiegeln an der jeweiligen Achse. Ein einzelnes Objekt wird an seiner eigenen Mitte gespiegelt, mehrere um ihre gemeinsame Mitte. Damit baust du symmetrische Teile: eine Hälfte konstruieren, duplizieren, spiegeln, gruppieren.</p>
+<p><b>Duplizieren</b> (<kbd>Strg</kbd>+<kbd>D</kbd>) legt eine Kopie an derselben Stelle an, die du anschließend verschiebst. <kbd>Strg</kbd>+<kbd>C</kbd> und <kbd>Strg</kbd>+<kbd>V</kbd> fügen die Kopie um 10 mm versetzt ein. <b>Löschen</b> geht mit <kbd>Entf</kbd>.</p>
+
+<h2 id="text">Text</h2>
+<p>Die Form „Text“ erzeugt einen extrudierten Schriftzug. Rechts änderst du den Text, die Schrift (Arial, Arial Black, Verdana, Georgia, Times New Roman, Courier New, Consolas, Impact, Comic Sans MS, Segoe UI) und ob er fett ist. Die Breite passt sich dabei automatisch an, die Buchstabenhöhe bleibt.</p>
+<p>Als Körper auf eine Platte gesetzt ergibt Text eine erhabene Beschriftung. Als Bohrung in einen Körper gesenkt und gruppiert ergibt er eine Gravur. Für Spiegelschrift (z.B. Stempel) spiegelst du den Text an der X-Achse.</p>
+<p>Der Text wird aus einem feinen Pixelraster der Schrift erzeugt. Die Kanten sind dadurch leicht gestuft, eine Stufe ist etwa ein Hundertstel der Texthöhe. Im Druck fällt das meist nicht auf.</p>
+
+<h2 id="faerben">Färben</h2>
+<p>Die einfachste Art: Objekt auswählen und rechts die Farbe einstellen. Für einzelne Flächen und Pinselstriche gibt es den <b>Färbe-Modus</b> (Knopf „Färben“ oder <kbd>P</kbd>, beenden mit <kbd>Esc</kbd> oder „Fertig“). Im Färbe-Modus färbt die linke Maustaste, die rechte dreht weiter die Ansicht.</p>
+<table>
+<tr><th>Werkzeug</th><th>Wirkung</th></tr>
+<tr><td>Fläche füllen</td><td>Klick auf eine Fläche färbt sie und alle angrenzenden Flächen, solange der Knick zwischen ihnen kleiner als der Knickwinkel ist. 0° färbt nur die ebene Fläche, etwa 30° z.B. den ganzen Zylindermantel, 90° fast alles.</td></tr>
+<tr><td>Pinsel</td><td>Malt mit einstellbarer Größe (0,5–20 mm). Ein Kreis zeigt die Pinselgröße. Beim ersten Strich wird das Objekt automatisch fein unterteilt, damit der Pinsel genau malen kann.</td></tr>
+<tr><td>Fläche entfärben</td><td>Wie Fläche füllen, entfernt aber die Bemalung</td></tr>
+<tr><td>Radierer</td><td>Wie Pinsel, entfernt die Bemalung</td></tr>
+</table>
+<p>Die Farbfelder zeigen alle Farben, die in der Szene schon vorkommen. Wenn du dieselben Farben wiederverwendest, bleibt die Zahl der benötigten Filamente klein. „Bemalung entfernen“ setzt das ausgewählte Objekt auf seine Grundfarbe zurück und hebt auch die feine Unterteilung wieder auf.</p>
+<div class="note"><p>Fein unterteilte Objekte haben viele Dreiecke (eine bemalte 20-mm-Kugel rund 22 000). Gruppieren und Export werden dadurch langsamer und die Dateien größer. Wenn möglich zuerst konstruieren und gruppieren, zuletzt malen.</p></div>
+
+<h2 id="export">Export und Import</h2>
+<table>
+<tr><th>Format</th><th>Wofür</th></tr>
+<tr><td>STL</td><td>Nur die Form, ohne Farben. Wird von jedem Slicer gelesen. Alle Objekte landen in einer Datei.</td></tr>
+<tr><td>3MF</td><td>Form und Farben. Jedes Objekt ist ein eigenes Teil. Gleiche Farben haben in der ganzen Datei dieselbe Nummer, damit der Slicer sie einem Filament zuordnet.</td></tr>
+<tr><td>Projekt (.mtc.json)</td><td>Zum Weiterbearbeiten in Mini-Tinkercad. Enthält alle Objekte, Gruppen mit ihren Teilen und die Bemalung. Kein Slicer kann es lesen.</td></tr>
+</table>
+<p>Ist etwas ausgewählt, exportieren STL und 3MF nur die Auswahl. Davor steht dann „Export (Auswahl)“. Bohrungen werden nie exportiert. Die exportierten Netze sind geschlossen (wasserdicht), damit der Slicer keine Reparatur braucht.</p>
+<p>Die Farben stehen in der 3MF-Datei als Farbgruppe der 3MF-Materials-Erweiterung. Creality Print, OrcaSlicer und Bambu Studio sollen diese Form lesen. Getestet ist das mit einem echten Slicer noch nicht. PrusaSlicer übernimmt Farben aus fremden 3MF-Dateien wahrscheinlich nicht.</p>
+<div class="tip"><p>In Creality Print die 3MF-Datei auf eine leere Druckplatte ziehen und nicht in ein offenes Projekt einfügen, sonst gehen Farben gern verloren. CFS muss aktiviert sein, sonst wird die Datei als einfarbiger Druck behandelt.</p></div>
+
+<h2 id="tasten">Alle Tastenkürzel</h2>
+<table>
+<tr><th>Taste</th><th>Aktion</th></tr>
+<tr><td><kbd>Strg</kbd>+<kbd>Z</kbd> / <kbd>Strg</kbd>+<kbd>Y</kbd></td><td>Rückgängig / Wiederholen (auch <kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>Z</kbd>)</td></tr>
+<tr><td><kbd>Strg</kbd>+<kbd>G</kbd></td><td>Gruppieren</td></tr>
+<tr><td><kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>G</kbd></td><td>Gruppierung aufheben</td></tr>
+<tr><td><kbd>Strg</kbd>+<kbd>D</kbd></td><td>Duplizieren</td></tr>
+<tr><td><kbd>Strg</kbd>+<kbd>C</kbd> / <kbd>Strg</kbd>+<kbd>V</kbd></td><td>Kopieren / versetzt einfügen</td></tr>
+<tr><td><kbd>Strg</kbd>+<kbd>A</kbd></td><td>Alles auswählen</td></tr>
+<tr><td><kbd>Strg</kbd>+<kbd>S</kbd></td><td>Projektdatei speichern</td></tr>
+<tr><td><kbd>Entf</kbd></td><td>Auswahl löschen</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Auswahl aufheben bzw. Färbe-Modus beenden</td></tr>
+<tr><td><kbd>H</kbd></td><td>Körper ↔ Bohrung</td></tr>
+<tr><td><kbd>D</kbd></td><td>Auf Arbeitsebene legen</td></tr>
+<tr><td><kbd>F</kbd></td><td>Ansicht einpassen</td></tr>
+<tr><td><kbd>P</kbd></td><td>Färbe-Modus an/aus</td></tr>
+<tr><td>Pfeiltasten</td><td>In X/Y verschieben (mit <kbd>Umschalt</kbd> 10×)</td></tr>
+<tr><td><kbd>Bild↑</kbd> / <kbd>Bild↓</kbd></td><td>In Z verschieben</td></tr>
+<tr><td><kbd>Strg</kbd> + Ziehen</td><td>Objekt nach oben/unten ziehen</td></tr>
+<tr><td><kbd>Umschalt</kbd> + Griff</td><td>Proportional skalieren / in 1°-Schritten drehen</td></tr>
+</table>
+
+<h2 id="cad">Tipps zum Konstruieren</h2>
+<h3>Bohrungen immer überstehen lassen</h3>
+<p>Eine Bohrung, die genau bündig mit der Oberfläche abschließt, liegt mit ihr in einer Ebene. Das kann eine hauchdünne Haut stehen lassen oder unsaubere Flächen erzeugen. Lass Bohrungen deshalb oben und unten etwa 1 mm über den Körper hinausragen. Für ein 10 mm dickes Teil ist der Bohrung-Zylinder also 12 mm hoch und steht 1 mm unter der Ebene.</p>
+<h3>Teile überlappen statt berühren</h3>
+<p>Zwei Körper, die sich nur an einer Fläche berühren, ergeben im Druck oft eine schwache Verbindung oder zwei getrennte Teile. Schiebe sie beim Vereinigen etwas ineinander, z.B. 0,5–1 mm.</p>
+<h3>Vom Groben ins Feine</h3>
+<p>Zuerst die Grundform aus großen Körpern bauen und gruppieren, danach Bohrungen und Details hinzufügen und zum Schluss bemalen. Jede Gruppierung bleibt rückgängig zu machen. Wer Zwischenstände mit „Speichern“ sichert, kann jederzeit zu einem funktionierenden Stand zurück.</p>
+<h3>Formen geschickt kombinieren</h3>
+<ul>
+<li>Fasen und Schrägen: ein Keil als Bohrung entlang einer Kante schneidet sie schräg ab.</li>
+<li>Abgerundete Ecken: an jeder Ecke einen Zylinder setzen und mit zwei Quadern dazwischen vereinigen (wie bei einem Stadion-Grundriss).</li>
+<li>Hohlkörper und Gehäuse: Körper duplizieren, die Kopie auf allen Seiten um die doppelte Wandstärke verkleinern, zur Bohrung machen, nach oben überstehen lassen, gruppieren.</li>
+<li>Langloch: Bohrung-Zylinder an einem Griff nur in eine Richtung ziehen, das ergibt ein ovales Loch. Für ein echtes Langloch zwei Bohrung-Zylinder mit einem Bohrung-Würfel dazwischen.</li>
+<li>Lochmuster: eine Bohrung exakt positionieren, dann mit <kbd>Strg</kbd>+<kbd>D</kbd> duplizieren und die Position per Zahl um den Abstand erhöhen.</li>
+<li>Symmetrie: eine Hälfte bauen, duplizieren, spiegeln, gruppieren.</li>
+</ul>
+<h3>Mit Zahlen statt nach Augenmaß</h3>
+<p>Für alles, was später passen muss, die Maße im Eigenschaften-Feld eintippen. Das Außenmaß in der Statusleiste zeigt dabei, wie groß das Teil tatsächlich ist, auch wenn es gedreht ist.</p>
+
+<h2 id="masse">Maße und Toleranzen</h2>
+<p>Ein FDM-Drucker druckt nicht exakt. Löcher werden meist etwas kleiner, Außenmaße etwas größer, je nach Drucker, Material und Einstellungen. Die folgenden Werte sind übliche Startpunkte; mit einem kleinen Testteil findest du die Werte für deinen Drucker.</p>
+<table>
+<tr><th>Fall</th><th>Üblicher Startwert</th></tr>
+<tr><td>Spiel für Teile, die ineinander gleiten sollen</td><td>0,2–0,3 mm pro Seite</td></tr>
+<tr><td>Spiel für Teile, die stramm sitzen sollen (Presspassung)</td><td>0,1 mm pro Seite oder weniger, ausprobieren</td></tr>
+<tr><td>Durchgangsloch für M3-Schraube</td><td>3,2–3,4 mm</td></tr>
+<tr><td>Durchgangsloch für M4 / M5</td><td>4,3–4,5 mm / 5,3–5,5 mm</td></tr>
+<tr><td>Loch für Einschmelzmuttern</td><td>nach Angabe des Herstellers der Mutter</td></tr>
+<tr><td>Wandstärke</td><td>Vielfaches der Linienbreite, bei 0,4-mm-Düse z.B. 0,8 / 1,2 / 1,6 mm</td></tr>
+<tr><td>Kleinste sinnvolle Wand</td><td>etwa 2 Linienbreiten (0,8 mm bei 0,4-mm-Düse)</td></tr>
+<tr><td>Erhabener Text</td><td>Höhe ab ca. 5 mm, mindestens 0,6 mm hoch</td></tr>
+<tr><td>Gravierter Text</td><td>Tiefe ca. 0,6–1 mm, fette Schrift ist besser lesbar</td></tr>
+</table>
+<div class="tip"><p>Ein Testkörper spart Material: ein kleiner Würfel mit mehreren Bohrungen von z.B. 3,0 / 3,2 / 3,4 mm und einem passenden Stift zeigt in wenigen Minuten, welches Maß bei deinem Drucker passt.</p></div>
+<p>Bei horizontalen Löchern, also Bohrungen quer zur Druckrichtung, wird die Oberseite des Lochs als Überhang gedruckt und hängt leicht durch. Wenn es genau sein muss, das Loch etwas größer machen oder das Teil so drehen, dass das Loch senkrecht steht.</p>
+
+<h2 id="druck">Tipps zum 3D-Druck</h2>
+<h3>Ausrichtung auf dem Druckbett</h3>
+<p>Die größte flache Fläche gehört nach unten. Das gibt Halt und vermeidet Stützen. Mit „Auf Ebene“ (<kbd>D</kbd>) liegt das Teil sicher auf Z = 0. Bedenke auch die Belastung: Ein Teil ist entlang der Schichten stabil, aber zwischen den Schichten bricht es am leichtesten. Haken und Halter so drehen, dass die Kraft nicht genau zwischen zwei Schichten zieht.</p>
+<h3>Überhänge und Brücken</h3>
+<p>Schrägen bis etwa 45° zur Senkrechten druckt fast jeder Drucker ohne Stützen. Flachere Überhänge brauchen Stützmaterial oder eine andere Konstruktion. Eine Fase (Keil) statt einer waagrechten Kante unter einem Vorsprung macht Stützen oft überflüssig. Waagrechte Brücken zwischen zwei Stützpunkten gehen über kurze Strecken gut, bei langen Strecken hängen sie durch.</p>
+<h3>Erste Schicht und Elefantenfuß</h3>
+<p>Die erste Schicht wird oft etwas breiter gedrückt (Elefantenfuß). Teile, die genau passen müssen, bekommen deshalb unten eine kleine Fase von ca. 0,4–0,5 mm. Das geht mit einem flachen Keil als Bohrung entlang der unteren Kante.</p>
+<h3>Ecken und Verzug</h3>
+<p>Große, flache Teile können sich an den Ecken vom Bett lösen, besonders bei PETG und ABS. Abgerundete Ecken, ein sauberes Druckbett und ein Rand (Brim) im Slicer helfen.</p>
+<h3>Festigkeit</h3>
+<p>Mehr Wände (Perimeter) machen ein Teil meist stabiler als mehr Füllung (Infill). Für mechanische Teile sind 3–4 Wände und 15–25 % Füllung ein guter Anfang, Deko-Teile kommen mit weniger aus.</p>
+
+<h2 id="mehrfarbig">Mehrfarbig drucken</h2>
+<p>Jeder Farbwechsel kostet beim Drucker mit einer Düse Zeit und Material, weil die alte Farbe herausgespült wird. Wenige Farben und wenige Wechsel pro Schicht sparen deshalb am meisten.</p>
+<ul>
+<li>Farben, die erst ab einer bestimmten Höhe beginnen (z.B. erhabener Text auf einer Platte), sind sehr sparsam: Bis zu dieser Höhe wird nur eine Farbe gedruckt.</li>
+<li>Für Beschriftungen ist ein eigenes Text-Objekt in eigener Farbe sauberer als Pinselstriche. Die Kanten werden scharf.</li>
+<li>Kleine bemalte Flecken auf vielen Schichten verursachen viele Wechsel. Großflächiger malen oder Farbe auf wenige Schichten beschränken.</li>
+<li>Gleiche Farben über die Farbfelder wiederverwenden, statt sie jedes Mal neu zu wählen. Leicht unterschiedliche Rottöne würde der Slicer als zwei Filamente sehen.</li>
+<li>Die Farben in Mini-Tinkercad sind nur Platzhalter. Welche echte Spule dazugehört, legst du im Slicer fest.</li>
+</ul>
+
+<h2 id="beispiele">Beispiele Schritt für Schritt</h2>
+<h3>Platte mit Schraubenlöchern</h3>
+<ol>
+<li>Würfel einfügen, Größe 60 × 40 × 4 mm eintippen.</li>
+<li>Bohrung-Zylinder einfügen, Durchmesser 3,4 mm, Höhe 6 mm, Position Z = 2 (steht damit oben und unten 1 mm über).</li>
+<li>Position der Bohrung auf X = −25, Y = −15 setzen, dann <kbd>Strg</kbd>+<kbd>D</kbd> und X = 25 setzen. Für alle vier Ecken wiederholen.</li>
+<li>Alles auswählen (<kbd>Strg</kbd>+<kbd>A</kbd>) und gruppieren (<kbd>Strg</kbd>+<kbd>G</kbd>).</li>
+<li>Als STL oder 3MF exportieren.</li>
+</ol>
+<h3>Namensschild in zwei Farben</h3>
+<ol>
+<li>Würfel einfügen, 80 × 25 × 3 mm, Farbe z.B. weiß.</li>
+<li>Text einfügen, Text eintippen, Schrift Arial Black, Höhe (Y) 12 mm, Dicke (Z) 1,5 mm, Farbe z.B. blau.</li>
+<li>Text auf die Platte setzen: Position Z = 3,25 mm. Die Unterkante liegt dann bei 2,5 mm, also 0,5 mm in der Platte, und der Text steht 1 mm hervor. Beide auswählen und X/Y mittig ausrichten.</li>
+<li>Beide gruppieren. Die Gruppe behält beide Farben.</li>
+<li>Als 3MF exportieren und im Slicer den Farben die passenden Spulen zuordnen.</li>
+</ol>
+<h3>Einfache Dose mit Deckel</h3>
+<ol>
+<li>Zylinder, Durchmesser 50 mm, Höhe 40 mm.</li>
+<li>Duplizieren, Kopie Durchmesser 46 mm, Höhe 40 mm, Position Z so, dass die Unterkante bei 2 mm liegt (Boden 2 mm), zur Bohrung machen. Beide gruppieren.</li>
+<li>Deckel: Zylinder, Durchmesser 50 mm, Höhe 2 mm, daneben platzieren. Darauf einen Zylinder mit Durchmesser 45,4 mm (also 0,3 mm Spiel pro Seite zur Innenwand) und 5 mm Höhe setzen und beide gruppieren.</li>
+</ol>
+
+<h2 id="grenzen">Grenzen und Probleme</h2>
+<ul>
+<li>Sehr komplexe Modelle (große STL-Importe, viel bemalte Objekte) machen das Gruppieren langsam. Im Zweifel erst gruppieren, dann malen, und STL-Importe vorher im Slicer vereinfachen.</li>
+<li>Wenn eine Bohrung alles wegschneidet, meldet das Gruppieren „Das Ergebnis ist leer“. Dann prüfen, ob versehentlich der Körper als Bohrung markiert ist.</li>
+<li>Die Arbeitsebene auf eine schräge Fläche legen (wie in Tinkercad) gibt es noch nicht. Teile auf Schrägen positionierst du über Drehung und Position.</li>
+<li>Text hat leicht gestufte Kanten, siehe Abschnitt Text.</li>
+<li>Die Farbübernahme der 3MF-Datei ist mit einem echten Slicer noch nicht geprüft.</li>
+<li>Die Szene im Browser kann verloren gehen (Browserdaten gelöscht, anderer Browser). Wichtige Modelle als Projektdatei speichern.</li>
+</ul>
+
+<h2 id="hinweis">Über das Projekt</h2>
+<p>Mini-Tinkercad ist vibe-codet: Der gesamte Code und diese Anleitung wurden von der KI Claude (Anthropic) geschrieben. M0nkeynaut hat die Anforderungen formuliert, die Ergebnisse ausprobiert und über die nächsten Schritte entschieden, den Code aber nicht Zeile für Zeile selbst geschrieben oder geprüft. Kontrolliere Modelle deshalb vor dem Druck im Slicer.</p>
+<p>Die Tipps zu Toleranzen und Druck sind übliche Erfahrungswerte für FDM-Drucker und keine Garantie. Dein Drucker, das Material und die Slicer-Einstellungen können andere Werte brauchen.</p>
+</main>
+</div>
+</body>
+</html>

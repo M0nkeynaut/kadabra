@@ -31,6 +31,8 @@ canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
 #brush{position:absolute;border:2px solid rgba(20,30,45,.8);box-shadow:0 0 0 1px #fff;border-radius:50%;display:none;pointer-events:none;transform:translate(-50%,-50%)}
 #toolbar button.on{background:#1d6fd8;color:#fff;border-color:#1d6fd8}
 #exportLbl{color:#667;margin-left:4px}
+.btnlink{border:1px solid #c9d3de;background:#fff;border-radius:6px;padding:5px 10px;color:inherit;text-decoration:none}
+.btnlink:hover{background:#eef4fb;border-color:#9fb6d0}
 .tools{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
 .tools button.on{background:#1d6fd8;color:#fff;border-color:#1d6fd8}
 .swatches{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
@@ -98,7 +100,8 @@ canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
     <span id="exportLbl">Export:</span>
     <button data-act="export" class="primary" title="STL: nur Form, keine Farben">STL</button>
     <button data-act="export3mf" class="primary" title="3MF: mit Farben, jedes Objekt als eigenes Teil">3MF</button>
-    <button data-act="help" title="Hilfe">?</button>
+    <button data-act="help" title="Kurzhilfe">?</button>
+    <a class="btnlink" href="anleitung.html" target="_blank" rel="noopener" title="Ausführliche Anleitung mit Tipps zu CAD und 3D-Druck">Anleitung</a>
   </header>
   <aside id="shapes"></aside>
   <main id="viewport">
@@ -139,7 +142,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
     <tr><td>Export</td><td>STL = nur Form. 3MF = mit Farben, jedes Objekt als eigenes Teil. Exportiert alle Körper oder nur die Auswahl. Nicht gruppierte Bohrungen werden nicht exportiert.</td></tr>
     <tr><td>Speichern</td><td>Die Szene wird automatisch im Browser gemerkt. „Speichern“ lädt zusätzlich eine Projektdatei (.json) herunter.</td></tr>
   </table>
-  <p style="text-align:right;margin-bottom:0"><button data-act="help-close" class="primary">Schließen</button></p>
+  <p style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0"><a href="anleitung.html" target="_blank" rel="noopener">Ausführliche Anleitung mit Tipps zu CAD und 3D-Druck</a><button data-act="help-close" class="primary">Schließen</button></p>
 </div></div>
 
 <script>
