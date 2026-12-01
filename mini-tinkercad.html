@@ -53,6 +53,14 @@ canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
 .rotadd{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}
 .rotadd button{padding:2px 0;font-size:11px}
 .row{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.dist{display:grid;grid-template-columns:14px 1fr 1fr auto;gap:6px;align-items:end;margin-top:8px}
+.dist span{font-size:12px;color:#667;padding-bottom:6px}
+.dist label{display:flex;flex-direction:column;font-size:11px;color:#667;gap:2px}
+.dist input{width:100%;padding:4px 5px;border:1px solid #c9d3de;border-radius:5px}
+.dist button{padding:4px 7px;font-size:11px}
+.seg.sm{margin-top:8px}
+.seg.sm button{padding:3px 6px;font-size:12px}
+#toolbar .chk{margin:0}
 .diam{margin-top:14px}
 .diam b{font-weight:600}
 .diam input{width:90px;padding:5px 6px;border:1px solid #1d6fd8;border-radius:5px;font-weight:600}
@@ -92,6 +100,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
       <option value="0.1">0,1 mm</option><option value="0.25">0,25 mm</option><option value="0.5">0,5 mm</option>
       <option value="1" selected>1 mm</option><option value="2">2 mm</option><option value="5">5 mm</option><option value="10">10 mm</option>
     </select></label>
+    <label class="chk" title="Beim Verschieben und Skalieren an Kanten und Mittelpunkten anderer Objekte einrasten (Alt gedrückt = kurz aus)"><input type="checkbox" id="snapObj" checked> Fangen</label>
     <span class="spacer"></span>
     <button data-act="new">Neu</button>
     <button data-act="open">Öffnen</button>
@@ -134,6 +143,8 @@ canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
     <tr><td>Griffe</td><td>Weiße Quadrate unten = Größe (Ecken/Kanten), oben Mitte = Höhe, dunkler Punkt darüber = anheben, farbige Bögen = drehen um X/Y/Z (15°-Schritte). Mit <kbd>Umschalt</kbd>: proportional bzw. 1°-Schritte</td></tr>
     <tr><td>Text</td><td>Form „Text“ hinzufügen, Text/Schrift/Fett rechts ändern. Als Bohrung in einen Körper gruppieren = Gravur</td></tr>
     <tr><td>Spiegeln</td><td>Knöpfe „⇋ X/Y/Z“ im Eigenschaften-Feld (bei mehreren Objekten um deren gemeinsame Mitte)</td></tr>
+    <tr><td>Abstand zu Kanten</td><td>Rechts unter Position: Abstand von links/rechts/vorne/hinten/unten/oben zum Bezug (z.B. Platte) eintippen, ab Mitte oder Kante; „Mittig“ zentriert</td></tr>
+    <tr><td>Fangen</td><td>Kanten und Mitten rasten an anderen Objekten ein (orange Hilfslinie), <kbd>Alt</kbd> = kurz aus. <kbd>Strg</kbd> am Größengriff = von der Mitte aus</td></tr>
     <tr><td>Genaue Werte</td><td>Zahlen rechts im Eigenschaften-Feld eingeben (Enter)</td></tr>
     <tr><td>Bohrung</td><td>Objekt auf „Bohrung“ stellen (<kbd>H</kbd>), mit Körper markieren, gruppieren → wird abgezogen</td></tr>
     <tr><td>Gruppieren</td><td><kbd>Strg</kbd>+<kbd>G</kbd>, aufheben <kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>G</kbd></td></tr>
@@ -768,7 +779,7 @@ function startHandleDrag(o,h,x,y){
   }
   return true;
 }
-function handleDragMove(x,y,shift){
+function handleDragMove(x,y,shift,ctrl,alt){
   const o=drag.o,s0=drag.size0,minS=Math.max(snapVal(),0.1);
   if(drag.mode==='rotate'){
     const p=intersectPlane(getRay(x,y),drag.c,AX[drag.k]);if(!p)return;
@@ -784,20 +795,32 @@ function handleDragMove(x,y,shift){
     const p=intersectPlane(getRay(x,y),drag.pp,drag.n);if(!p)return;
     const L=mv3(tr3(drag.R),V.sub(p,drag.pos0));
     let nx=s0[0],ny=s0[1],nz=s0[2],off;
+    const sym=ctrl,p0=drag.pos0,hits=[];drag.guides=[];
+    // Fangen der bewegten Kante (nur bei ungedrehten Objekten, dort sind lokale = Weltachsen)
+    const canSnap=snapObjEl().checked&&!alt&&!shift&&o.rot.every(v=>Math.abs(v)<1e-6);
+    const excl=new Set([o.id]);
+    const snapSize=(a,dir,n,s0a)=>{ // dir = +1/-1 Richtung der bewegten Kante, liefert neues Maß
+      if(!canSnap)return n;
+      const anchor=sym?p0[a]:p0[a]-dir*s0a/2,edge=sym?p0[a]+dir*n/2:anchor+dir*n;
+      const s=snapAxis([{v:edge,k:'Kante'}],snapTargets(excl,a));if(!s)return n;
+      const ne=edge+s.d,nn=r4(sym?2*Math.abs(ne-p0[a]):Math.abs(ne-anchor));
+      if(nn<minS)return n;
+      const b=bboxOf(o);drag.guides.push(guideLine(a,ne,b));hits.push(`${'XYZ'[a]}-Kante an ${s.t.k}`);return nn;
+    };
     if(drag.mode==='scale'){
       const {sx,sy}=drag.h;
-      if(sx)nx=Math.max(minS,snapTo(sx*L[0]+s0[0]/2));
-      if(sy)ny=Math.max(minS,snapTo(sy*L[1]+s0[1]/2));
+      if(sx)nx=snapSize(0,sx,Math.max(minS,snapTo(sym?2*sx*L[0]:sx*L[0]+s0[0]/2)),s0[0]);
+      if(sy)ny=snapSize(1,sy,Math.max(minS,snapTo(sym?2*sy*L[1]:sy*L[1]+s0[1]/2)),s0[1]);
       if(shift){const f=sx&&sy?Math.max(nx/s0[0],ny/s0[1]):sx?nx/s0[0]:ny/s0[1];nx=r4(s0[0]*f);ny=r4(s0[1]*f);nz=r4(s0[2]*f);}
-      off=[sx*(nx-s0[0])/2,sy*(ny-s0[1])/2,(nz-s0[2])/2];
+      off=sym?[0,0,shift?(nz-s0[2])/2:0]:[sx*(nx-s0[0])/2,sy*(ny-s0[1])/2,(nz-s0[2])/2];
     }else{
-      nz=Math.max(minS,snapTo(L[2]+s0[2]/2));
+      nz=snapSize(2,1,Math.max(minS,snapTo(sym?2*L[2]:L[2]+s0[2]/2)),s0[2]);
       if(shift){const f=nz/s0[2];nx=r4(s0[0]*f);ny=r4(s0[1]*f);}
-      off=[0,0,(nz-s0[2])/2];
+      off=[0,0,sym?0:(nz-s0[2])/2];
     }
     o.size=[nx,ny,nz];o.pos=V.add(drag.pos0,mv3(drag.R,off)).map(r4);
     drag.moved=drag.moved||nx!==s0[0]||ny!==s0[1]||nz!==s0[2];
-    hoverText=`Größe ${fmt(nx)} × ${fmt(ny)} × ${fmt(nz)} mm  (Umschalt = proportional)`;
+    hoverText=`Größe ${fmt(nx)} × ${fmt(ny)} × ${fmt(nz)} mm${sym?' · von der Mitte aus':''}${hits.length?' · gefangen '+hits.join(', '):''}  (Umschalt = proportional, Strg = von der Mitte aus)`;
   }
   showStatus();requestRender();
 }
@@ -851,6 +874,7 @@ function draw(){
     gl.useProgram(lineProg);gl.disableVertexAttribArray(1);gl.disable(gl.DEPTH_TEST);gl.uniform1f(U.lPS,1);
     const dyn=(arr,mode,c)=>{gl.bindBuffer(gl.ARRAY_BUFFER,bboxBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.DYNAMIC_DRAW);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);gl.uniform4fv(U.lColor,c);gl.drawArrays(mode,0,arr.length/3);};
     dyn(L,gl.LINES,[0.11,0.44,0.85,1]);
+    if(drag&&drag.guides&&drag.guides.length)dyn(drag.guides.flat(),gl.LINES,[1,0.45,0,1]);
     if(sel.length===1&&!paint.on&&!(drag&&drag.mode==='move'&&!drag.vertical)){
       const H=handlesFor(sel[0]),hk=drag&&drag.h?handleKey(drag.h):handleKey(hoverHandle);
       for(const h of H.filter(h=>h.kind==='rot')){
@@ -1163,9 +1187,9 @@ canvas.addEventListener('pointerdown',e=>{
       if(e.shiftKey){if(selection.has(hit.id))selection.delete(hit.id);else selection.add(hit.id);}
       else if(!selection.has(hit.id))selection=new Set([hit.id]);
       if(selection.has(hit.id)){
-        const vertical=e.ctrlKey||e.altKey;
+        const vertical=e.ctrlKey;
         const n=vertical?[Math.cos(cam.yaw),Math.sin(cam.yaw),0]:[0,0,1];
-        drag={mode:'move',vertical,n,p:hit.point,start:hit.point,orig:new Map(selObjs().map(o=>[o.id,o.pos.slice()])),moved:false};
+        drag={mode:'move',vertical,n,p:hit.point,start:hit.point,orig:new Map(selObjs().map(o=>[o.id,o.pos.slice()])),moved:false,excl:new Set(selection),bb0:unionBox(selObjs())};
       }
       updateUI();
     }else drag={mode:'box',x0:x,y0:y,shift:e.shiftKey,moved:false};
@@ -1181,15 +1205,27 @@ canvas.addEventListener('pointermove',e=>{
     if(handleKey(h)!==handleKey(hoverHandle)){hoverHandle=h;requestRender();}
     canvas.style.cursor=h?(h.kind==='rot'?'grab':h.kind==='lift'?'ns-resize':'pointer'):'';
     const p=intersectPlane(getRay(x,y),[0,0,0],[0,0,1]);
-    hoverText=h?{side:'Größe ändern (Umschalt = proportional)',top:'Höhe ändern',lift:'Anheben / absenken',rot:'Drehen (Umschalt = 1°-Schritte)'}[h.kind]:p?`X ${p[0].toFixed(1)}  Y ${p[1].toFixed(1)} mm`:'';showStatus();return;
+    hoverText=h?{side:'Größe ändern (Umschalt = proportional, Strg = von der Mitte aus)',top:'Höhe ändern',lift:'Anheben / absenken',rot:'Drehen (Umschalt = 1°-Schritte)'}[h.kind]:p?`X ${p[0].toFixed(1)}  Y ${p[1].toFixed(1)} mm`:'';showStatus();return;
   }
-  if(drag.mode==='scale'||drag.mode==='scaleTop'||drag.mode==='rotate'){handleDragMove(x,y,e.shiftKey);return;}
+  if(drag.mode==='scale'||drag.mode==='scaleTop'||drag.mode==='rotate'){handleDragMove(x,y,e.shiftKey,e.ctrlKey,e.altKey);return;}
   if(drag.mode==='move'){
     const p=intersectPlane(getRay(x,y),drag.p,drag.n);if(!p)return;
-    const d=V.sub(p,drag.start);const dx=drag.vertical?0:snapTo(d[0]),dy=drag.vertical?0:snapTo(d[1]),dz=drag.vertical?snapTo(d[2]):0;
+    const d=V.sub(p,drag.start);const dd=[drag.vertical?0:snapTo(d[0]),drag.vertical?0:snapTo(d[1]),drag.vertical?snapTo(d[2]):0];
+    // Fangen: Kanten/Mitte der bewegten Objekte an Kanten/Mitte der anderen
+    drag.guides=[];const hits=[];
+    if(!drag.excl)drag.excl=new Set(drag.orig.keys());
+    if(!drag.bb0)drag.bb0=unionBox([...drag.orig.keys()].map(getObj));
+    if(snapObjEl().checked&&!e.altKey){
+      const b=drag.bb0;
+      for(const a of drag.vertical?[2]:[0,1]){
+        const s=snapAxis([{v:b.min[a]+dd[a],k:'Kante'},{v:(b.min[a]+b.max[a])/2+dd[a],k:'Mitte'},{v:b.max[a]+dd[a],k:'Kante'}],snapTargets(drag.excl,a));
+        if(s){dd[a]=r4(dd[a]+s.d);const nb={min:b.min.map((v,i)=>v+dd[i]),max:b.max.map((v,i)=>v+dd[i])};drag.guides.push(guideLine(a,s.t.v,nb));hits.push(`${'XYZ'[a]}: ${s.m.k} an ${s.t.k}`);}
+      }
+    }
+    const [dx,dy,dz]=dd;
     for(const [id,o0] of drag.orig){const o=getObj(id);o.pos=[r4(o0[0]+dx),r4(o0[1]+dy),r4(o0[2]+dz)];}
     drag.moved=dx!==0||dy!==0||dz!==0||drag.moved;
-    hoverText=drag.vertical?`ΔZ ${fmt(dz)} mm`:`ΔX ${fmt(dx)}  ΔY ${fmt(dy)} mm`;showStatus();requestRender();
+    hoverText=(drag.vertical?`ΔZ ${fmt(dz)} mm`:`ΔX ${fmt(dx)}  ΔY ${fmt(dy)} mm`)+(hits.length?'   ·   gefangen '+hits.join(', '):'');showStatus();requestRender();
   }else if(drag.mode==='box'){
     const l=Math.min(x,drag.x0),t=Math.min(y,drag.y0),w=Math.abs(x-drag.x0),h=Math.abs(y-drag.y0);
     if(w+h>4)drag.moved=true;
@@ -1273,6 +1309,62 @@ function setDiameter(list,v){
   }
   commit();
 }
+/* ---------- Abstände zu einem Bezugsobjekt ---------- */
+const refFor=new Map(); // Objekt-ID -> Bezug ('plate' = Arbeitsebene oder Objekt-ID)
+let refMode='c';        // 'c' = ab Mitte des Objekts, 'e' = ab seiner Kante
+const bboxOf=o=>getRender(o).bbox;
+// Standard-Bezug: kleinster Körper, in dem die Mitte des Objekts liegt, sonst die Arbeitsebene
+function defaultRef(o){
+  const b=bboxOf(o),c=[0,1,2].map(i=>(b.min[i]+b.max[i])/2);let best='plate',bv=Infinity;
+  for(const x of objects){
+    if(x===o||x.hole)continue;const r=bboxOf(x);
+    if([0,1,2].every(i=>c[i]>=r.min[i]-1e-6&&c[i]<=r.max[i]+1e-6)){const v=(r.max[0]-r.min[0])*(r.max[1]-r.min[1])*(r.max[2]-r.min[2]);if(v<bv){bv=v;best=x.id;}}
+  }
+  return best;
+}
+// Nur die ausdrückliche Wahl wird gemerkt; sonst gilt der Körper, in dem das Objekt gerade liegt
+function refOf(o){const r=refFor.get(o.id);if(r==='plate'||(r!==undefined&&getObj(r)))return r;return defaultRef(o);}
+function refBox(r){return r==='plate'?{min:[-plate.w/2,-plate.d/2,0],max:[plate.w/2,plate.d/2,0]}:bboxOf(getObj(r));}
+function refPoint(o,axis,side){const B=bboxOf(o);return refMode==='c'?(B.min[axis]+B.max[axis])/2:(side===0?B.min[axis]:B.max[axis]);}
+function refDists(o){const R=refBox(refOf(o));return [0,1,2].map(a=>[refPoint(o,a,0)-R.min[a],R.max[a]-refPoint(o,a,1)]);}
+function setRefDist(o,axis,side,v){
+  const R=refBox(refOf(o)),target=side===0?R.min[axis]+v:R.max[axis]-v;
+  o.pos[axis]=r4(o.pos[axis]+target-refPoint(o,axis,side));commit();
+}
+function centerOnRef(o,axis){const B=bboxOf(o),R=refBox(refOf(o));o.pos[axis]=r4(o.pos[axis]+(R.min[axis]+R.max[axis])/2-(B.min[axis]+B.max[axis])/2);commit();}
+function refSection(o){
+  const r=refOf(o),D=refDists(o),names=[['links','rechts'],['vorne','hinten'],['unten','oben']];
+  const opts=[`<option value="plate" ${r==='plate'?'selected':''}>Arbeitsebene</option>`,
+    ...objects.filter(x=>x!==o).map(x=>`<option value="${x.id}" ${x.id===r?'selected':''}>${esc(label(x))} #${x.id}</option>`)];
+  return `<h4>Abstand zu Kanten (mm)</h4>
+  <label class="row" style="margin-top:0">Bezug <select data-ref>${opts.join('')}</select></label>
+  <div class="seg sm"><button data-refmode="c" class="${refMode==='c'?'on':''}">ab Mitte</button><button data-refmode="e" class="${refMode==='e'?'on':''}">ab Kante</button></div>
+  <div class="dist">${[0,1,2].map(a=>r==='plate'&&a===2?'':`<span>${'XYZ'[a]}</span>${[0,1].map(s=>`<label>von ${names[a][s]}<input type="number" step="any" data-dist="${a},${s}" value="${fmt(D[a][s])}"></label>`).join('')}<button data-center="${a}" title="Auf die Mitte des Bezugs setzen">Mittig</button>`).join('')}</div>`;
+}
+
+/* ---------- Fangen an Kanten und Mittelpunkten ---------- */
+const snapObjEl=()=>document.getElementById('snapObj');
+const snapTol=()=>Math.max(0.3,cam.dist*0.012);
+function snapTargets(excl,axis){
+  const t=[];
+  for(const o of objects){if(excl.has(o.id))continue;const b=bboxOf(o);t.push({v:b.min[axis],k:'Kante'},{v:(b.min[axis]+b.max[axis])/2,k:'Mitte'},{v:b.max[axis],k:'Kante'});}
+  t.push({v:0,k:axis<2?'Mitte der Ebene':'Ebene'});
+  return t;
+}
+// sucht das nächste Ziel für einen der Werte vals ([{v,k}]); null, wenn nichts in Reichweite
+function snapAxis(vals,targets){
+  const tol=snapTol();let best=null;
+  for(const m of vals)for(const t of targets){const d=t.v-m.v;if(Math.abs(d)<tol&&(!best||Math.abs(d)<Math.abs(best.d)))best={d,t,m};}
+  return best;
+}
+function unionBox(list){const mn=[Infinity,Infinity,Infinity],mx=[-Infinity,-Infinity,-Infinity];for(const o of list){const b=bboxOf(o);for(let i=0;i<3;i++){mn[i]=Math.min(mn[i],b.min[i]);mx[i]=Math.max(mx[i],b.max[i]);}}return {min:mn,max:mx};}
+function guideLine(axis,v,box){
+  // Hilfslinie: bei X/Y quer über die Ebene, bei Z waagrecht neben dem Objekt
+  const W=plate.w/2,D=plate.d/2,z=Math.max(0.05,box.min[2]);
+  if(axis===0)return [v,-D,z,v,D,z];
+  if(axis===1)return [-W,v,z,W,v,z];
+  const cy=(box.min[1]+box.max[1])/2;return [box.min[0]-30,cy,v,box.max[0]+30,cy,v];
+}
 function paintPanel(){
   const o=selObjs()[0],brush=paint.tool==='brush'||paint.tool==='erase';
   const tools=[['face','Fläche füllen'],['brush','Pinsel'],['erase-face','Fläche entfärben'],['erase','Radierer']];
@@ -1312,6 +1404,7 @@ function renderProps(){
     <h4>Größe (mm)</h4>${xyz('size',o.size,'any')}
     <label class="chk"><input type="checkbox" data-lock ${lockProp?'checked':''}> Proportional skalieren</label>
     <h4>Position – Mitte (mm)</h4>${xyz('pos',o.pos,'any')}
+    ${refSection(o)}
     <p class="info">Unterkante: Z ${fmt(bb.min[2])} mm · Außenmaß ${fmt(bb.max[0]-bb.min[0])} × ${fmt(bb.max[1]-bb.min[1])} × ${fmt(bb.max[2]-bb.min[2])} mm</p>
     <h4>Drehung (°)</h4>${xyz('rot',o.rot,'any')}
     <div class="rotadd">${[0,1,2].map(i=>`<button data-rotadd="${i}">+90° ${'XYZ'[i]}</button>`).join('')}</div>
@@ -1337,6 +1430,10 @@ function renderProps(){
 props.addEventListener('click',e=>{
   const ra=e.target.closest('[data-rotadd]');
   if(ra){const o=selObjs()[0];if(o){const i=+ra.dataset.rotadd;o.rot[i]=r4(((o.rot[i]+90+180)%360+360)%360-180);commit();}return;}
+  const rm=e.target.closest('[data-refmode]');
+  if(rm){refMode=rm.dataset.refmode;renderProps();return;}
+  const ce=e.target.closest('[data-center]');
+  if(ce){const o=selObjs()[0];if(o)centerOnRef(o,+ce.dataset.center);return;}
   const tl=e.target.closest('[data-tool]');
   if(tl){paint.tool=tl.dataset.tool;renderProps();return;}
   const sw=e.target.closest('[data-swatch]');
@@ -1358,6 +1455,8 @@ props.addEventListener('change',e=>{
   if('color' in d){for(const o of sel)if(!o.hole){o.color=t.value;if(o.type==='group')o.multi=false;}commit();return;}
   if('multi' in d){for(const o of sel)if(o.type==='group')o.multi=t.checked;commit();return;}
   if('pcolor' in d){paint.color=t.value;renderProps();return;}
+  if('ref' in d){const o=sel[0];if(o){refFor.set(o.id,t.value==='plate'?'plate':+t.value);renderProps();}return;}
+  if('dist' in d){const o=sel[0];const [a,s]=d.dist.split(',').map(Number);if(o&&isFinite(v))setRefDist(o,a,s,v);else renderProps();return;}
   if('diam' in d){if(v>0)setDiameter(sel,r4(v));else renderProps();return;}
   const o=sel[0];if(!o)return;
   if('text' in d){setTextProp(o,'text',t.value);return;}

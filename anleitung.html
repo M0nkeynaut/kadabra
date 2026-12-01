@@ -46,6 +46,8 @@ code{background:#f1f3f6;border-radius:4px;padding:0 4px;font-size:13.5px}
   <a href="#formen">Formen hinzufügen</a>
   <a href="#auswahl">Auswählen</a>
   <a href="#verschieben">Verschieben und Raster</a>
+  <a href="#fangen">Fangen</a>
+  <a href="#abstand">Abstände zu Kanten</a>
   <a href="#groesse">Größe und Drehung</a>
   <a href="#bohrung">Körper, Bohrungen, Gruppen</a>
   <a href="#anordnen">Ausrichten, Spiegeln, Duplizieren</a>
@@ -112,6 +114,16 @@ code{background:#f1f3f6;border-radius:4px;padding:0 4px;font-size:13.5px}
 <p>Mit den Pfeiltasten verschiebst du um einen Rasterschritt in X und Y, mit <kbd>Bild↑</kbd> und <kbd>Bild↓</kbd> in Z. Mit zusätzlich gedrückter <kbd>Umschalt</kbd>-Taste ist der Schritt zehnmal so groß.</p>
 <p>Exakte Werte gibst du rechts unter „Position – Mitte“ ein. Gemeint ist die Mitte des Objekts. Darunter steht die Unterkante, also die Z-Höhe des tiefsten Punkts. <b>Auf Ebene</b> (<kbd>D</kbd>) setzt die Unterkante aller ausgewählten Objekte auf Z = 0.</p>
 <div class="tip"><p>Für Grobarbeit eignen sich 1 oder 5 mm Raster, für kleine Teile und Passungen 0,5 oder 0,1 mm. Das Raster gilt auch für die Größengriffe.</p></div>
+<h3 id="fangen">Fangen an Kanten und Mittelpunkten</h3>
+<p>Ist oben „Fangen“ angehakt, rasten beim Verschieben die Kanten und die Mitte der bewegten Objekte an den Kanten und Mittelpunkten aller anderen Objekte ein, außerdem an der Mitte der Arbeitsebene. Eine orange Hilfslinie zeigt, woran es gerade hängt, und die Statusleiste nennt es, z.B. „X: Mitte an Mitte“. So setzt du eine Bohrung mit einem Zug genau in die Mitte einer Platte oder schiebst zwei Teile bündig aneinander. Fangen hat Vorrang vor dem Raster. Hältst du <kbd>Alt</kbd> gedrückt, ist es kurz ausgeschaltet. Die Reichweite hängt vom Zoom ab: Je näher du heranzoomst, desto feiner kannst du daneben setzen.</p>
+<h3 id="abstand">Abstände zu Kanten eingeben</h3>
+<p>Unter „Position“ steht im Eigenschaften-Feld der Abschnitt „Abstand zu Kanten“. Er zeigt, wie weit das ausgewählte Objekt von den Kanten eines <b>Bezugs</b> entfernt ist: von links und rechts (X), von vorne und hinten (Y) sowie von unten und oben (Z). Jeden dieser Werte kannst du eintippen. Für „Bohrlochmitte 20 mm von der linken Kante“ wählst du die Bohrung aus, tippst bei „von links“ 20 ein und drückst <kbd>Enter</kbd>.</p>
+<ul>
+<li>Als Bezug gilt automatisch der kleinste Körper, in dem das Objekt liegt, z.B. die Platte, in der eine Bohrung sitzt. Liegt es in keinem Körper, ist es die Arbeitsebene. Im Auswahlfeld „Bezug“ kannst du jedes andere Objekt oder die Arbeitsebene wählen.</li>
+<li>„ab Mitte“ misst von der Mitte des Objekts (Bohrlochmitte), „ab Kante“ von seiner nächsten Kante (Lochrand). Bei einer Bohrung mit 5 mm Durchmesser und Mitte 20 mm von links zeigt „ab Kante“ also 17,5 mm.</li>
+<li>„Mittig“ setzt das Objekt in dieser Richtung genau auf die Mitte des Bezugs.</li>
+</ul>
+<p>Gemessen wird immer am Außenmaß (dem blauen Rahmen) von Objekt und Bezug.</p>
 
 <h2 id="groesse">Größe und Drehung</h2>
 <h3>Mit den Griffen</h3>
@@ -124,7 +136,8 @@ code{background:#f1f3f6;border-radius:4px;padding:0 4px;font-size:13.5px}
 <tr><td>Dunkler Punkt über dem Objekt</td><td>Anheben oder absenken</td></tr>
 <tr><td>Rote, grüne, blaue Bögen</td><td>Drehen um die X-, Y- oder Z-Achse in 15°-Schritten</td></tr>
 </table>
-<p>Hältst du beim Ziehen eines Größengriffs <kbd>Umschalt</kbd> gedrückt, wird proportional in alle Richtungen skaliert. Beim Drehen sorgt <kbd>Umschalt</kbd> für 1°-Schritte. Die Statusleiste zeigt währenddessen die aktuellen Werte.</p>
+<p>Hältst du beim Ziehen eines Größengriffs <kbd>Umschalt</kbd> gedrückt, wird proportional in alle Richtungen skaliert. Mit <kbd>Strg</kbd> wächst das Objekt <b>von der Mitte aus</b>, also auf beiden Seiten gleich viel. Eine mittige Bohrung bleibt so mittig, und die Seiten links und rechts davon bleiben gleich breit. Beim Drehen sorgt <kbd>Umschalt</kbd> für 1°-Schritte. Die Statusleiste zeigt währenddessen die aktuellen Werte.</p>
+<p>Bei ungedrehten Objekten rastet die gezogene Kante an Kanten und Mittelpunkten anderer Objekte ein (siehe <a href="#fangen">Fangen</a>). So machst du eine Platte mit einem Zug genau so breit wie eine andere.</p>
 <h3>Mit Zahlen</h3>
 <p>Unter „Größe“ gibst du X, Y und Z direkt ein und bestätigst mit <kbd>Enter</kbd>. Mit dem Häkchen „Proportional skalieren“ ändern sich alle drei Werte im gleichen Verhältnis. Unter „Drehung“ stehen die Winkel um X, Y und Z, die Knöpfe „+90°“ drehen in Viertelschritten.</p>
 <h3>Durchmesser</h3>
@@ -190,6 +203,8 @@ code{background:#f1f3f6;border-radius:4px;padding:0 4px;font-size:13.5px}
 <tr><td><kbd>Bild↑</kbd> / <kbd>Bild↓</kbd></td><td>In Z verschieben</td></tr>
 <tr><td><kbd>Strg</kbd> + Ziehen</td><td>Objekt nach oben/unten ziehen</td></tr>
 <tr><td><kbd>Umschalt</kbd> + Griff</td><td>Proportional skalieren / in 1°-Schritten drehen</td></tr>
+<tr><td><kbd>Strg</kbd> + Größengriff</td><td>Von der Mitte aus skalieren (beide Seiten gleich)</td></tr>
+<tr><td><kbd>Alt</kbd> beim Ziehen</td><td>Fangen kurz ausschalten</td></tr>
 </table>
 
 <h2 id="cad">Tipps zum Konstruieren</h2>
@@ -205,7 +220,8 @@ code{background:#f1f3f6;border-radius:4px;padding:0 4px;font-size:13.5px}
 <li>Abgerundete Ecken: an jeder Ecke einen Zylinder setzen und mit zwei Quadern dazwischen vereinigen (wie bei einem Stadion-Grundriss).</li>
 <li>Hohlkörper und Gehäuse: Körper duplizieren, die Kopie auf allen Seiten um die doppelte Wandstärke verkleinern, zur Bohrung machen, nach oben überstehen lassen, gruppieren.</li>
 <li>Langloch: Bohrung-Zylinder an einem Griff nur in eine Richtung ziehen, das ergibt ein ovales Loch. Für ein echtes Langloch zwei Bohrung-Zylinder mit einem Bohrung-Würfel dazwischen.</li>
-<li>Lochmuster: eine Bohrung exakt positionieren, dann mit <kbd>Strg</kbd>+<kbd>D</kbd> duplizieren und die Position per Zahl um den Abstand erhöhen.</li>
+<li>Lochmuster: eine Bohrung über „Abstand zu Kanten“ exakt setzen, dann mit <kbd>Strg</kbd>+<kbd>D</kbd> duplizieren und bei der Kopie z.B. „von rechts“ eintippen.</li>
+<li>Platte mit Mittelloch vergrößern: Größengriff mit <kbd>Strg</kbd> ziehen, dann bleibt das Loch in der Mitte.</li>
 <li>Symmetrie: eine Hälfte bauen, duplizieren, spiegeln, gruppieren.</li>
 </ul>
 <h3>Mit Zahlen statt nach Augenmaß</h3>
@@ -255,7 +271,7 @@ code{background:#f1f3f6;border-radius:4px;padding:0 4px;font-size:13.5px}
 <ol>
 <li>Würfel einfügen, Größe 60 × 40 × 4 mm eintippen.</li>
 <li>Bohrung-Zylinder einfügen, Durchmesser 3,4 mm, Höhe 6 mm, Position Z = 2 (steht damit oben und unten 1 mm über).</li>
-<li>Position der Bohrung auf X = −25, Y = −15 setzen, dann <kbd>Strg</kbd>+<kbd>D</kbd> und X = 25 setzen. Für alle vier Ecken wiederholen.</li>
+<li>Unter „Abstand zu Kanten“ ist die Platte als Bezug gewählt. „von links“ 5 und „von vorne“ 5 eintippen. Dann <kbd>Strg</kbd>+<kbd>D</kbd> und bei der Kopie „von rechts“ 5 eintippen. Für die hinteren Ecken ebenso mit „von hinten“ 5.</li>
 <li>Alles auswählen (<kbd>Strg</kbd>+<kbd>A</kbd>) und gruppieren (<kbd>Strg</kbd>+<kbd>G</kbd>).</li>
 <li>Als STL oder 3MF exportieren.</li>
 </ol>
