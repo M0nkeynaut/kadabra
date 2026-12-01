@@ -26,7 +26,8 @@ Danach `http://localhost:8765/mini-tinkercad.html` aufrufen.
 - Bei Zylinder, Kegel und Kugel lässt sich der Durchmesser direkt eingeben, auch für mehrere runde Objekte auf einmal (z.B. alle Bohrungen auf 5,5 mm). Die Unterkante bleibt dabei liegen.
 - Größe, Position und Drehung als genaue Werte in mm bzw. Grad, Raster zum Einrasten, Ausrichten mehrerer Objekte, „Auf Ebene legen“
 - Rückgängig und Wiederholen, Duplizieren, Kopieren und Einfügen
-- STL-Export mit geschlossenen Netzen und STL-Import
+- Färben: ganze Objekte, Flächen (Füllen bis zu einem einstellbaren Knickwinkel) und Pinselstriche, dazu Radierer. Für den Pinsel wird ein Objekt beim ersten Strich automatisch fein unterteilt. Gruppen behalten die Farben ihrer Teile, abschaltbar pro Gruppe.
+- Export als STL (nur Form) oder 3MF (mit Farben, jedes Objekt als eigenes Teil), jeweils mit geschlossenen Netzen; STL-Import
 - Projekte als `.json` speichern und öffnen, dazu eine automatische Speicherung im Browser
 
 ## Bedienung
@@ -50,6 +51,13 @@ Alle Tastenkürzel zeigt der ?-Knopf in der App.
 Die automatische Speicherung im Browser gilt jeweils nur für eine Adresse. Eine per Doppelklick geöffnete Datei und eine Version auf einem Server teilen sich die gespeicherte Szene deshalb nicht. Zum Austausch dienen „Speichern“ und „Öffnen“.
 
 Nicht gruppierte Bohrungen werden nicht exportiert.
+
+Die 3MF-Datei speichert die Farben als Farbgruppe der 3MF-Materials-Erweiterung (`m:colorgroup`), pro Dreieck und mit einer Grundfarbe pro Objekt. Bambu Studio und OrcaSlicer lesen diese Form nach den Angaben anderer Projekte. PrusaSlicer übernimmt Farben aus 3MF-Dateien fremder Programme wahrscheinlich nicht; die Objekte kommen dort trotzdem als getrennte Teile an. Mit einem echten Slicer ist das noch nicht geprüft.
+
+| Taste | Färben |
+|---|---|
+| P | Färbe-Modus an/aus |
+| Esc | Färbe-Modus beenden |
 
 Text wird aus einem Pixelraster der Schrift erzeugt. Die Kanten sind dadurch fein gestuft, eine Stufe ist etwa 1/100 der Texthöhe.
 
