@@ -52,7 +52,9 @@ Die automatische Speicherung im Browser gilt jeweils nur für eine Adresse. Eine
 
 Nicht gruppierte Bohrungen werden nicht exportiert.
 
-Die 3MF-Datei speichert die Farben als Farbgruppe der 3MF-Materials-Erweiterung (`m:colorgroup`), pro Dreieck und mit einer Grundfarbe pro Objekt. Bambu Studio und OrcaSlicer lesen diese Form nach den Angaben anderer Projekte. PrusaSlicer übernimmt Farben aus 3MF-Dateien fremder Programme wahrscheinlich nicht; die Objekte kommen dort trotzdem als getrennte Teile an. Mit einem echten Slicer ist das noch nicht geprüft.
+Die 3MF-Datei speichert die Farben in einer gemeinsamen Farbgruppe der 3MF-Materials-Erweiterung (`m:colorgroup`), pro Dreieck und mit einer Grundfarbe pro Objekt. Gleiche Farben in verschiedenen Objekten haben denselben Index und werden im Slicer so zu einem Filament. Creality Print, OrcaSlicer und Bambu Studio lesen diese Form nach den Angaben anderer Projekte. PrusaSlicer übernimmt Farben aus 3MF-Dateien fremder Programme wahrscheinlich nicht; die Objekte kommen dort trotzdem als getrennte Teile an. Mit einem echten Slicer ist das noch nicht geprüft.
+
+In Creality Print die Datei auf eine leere Druckplatte ziehen (nicht in ein offenes Projekt einfügen) und CFS aktivieren, sonst wird sie als einfarbiger Druck behandelt.
 
 | Taste | Färben |
 |---|---|
