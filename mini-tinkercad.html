@@ -42,6 +42,9 @@ canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
 .rotadd{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}
 .rotadd button{padding:2px 0;font-size:11px}
 .row{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.diam{margin-top:14px}
+.diam b{font-weight:600}
+.diam input{width:90px;padding:5px 6px;border:1px solid #1d6fd8;border-radius:5px;font-weight:600}
 .row input[type=color]{width:60px;height:28px;border:1px solid #c9d3de;border-radius:5px;padding:1px;background:#fff}
 .chk{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px}
 .info{font-size:12px;color:#667;margin:6px 0 0}
@@ -1015,6 +1018,21 @@ let lockProp=false;
 const xyz=(key,vals,step)=>`<div class="xyz">${['X','Y','Z'].map((a,i)=>`<label>${a}<input type="number" step="${step}" data-${key}="${i}" value="${fmt(vals[i])}"></label>`).join('')}</div>`;
 const segHole=h=>`<div class="seg"><button data-act="solid" class="${h===false?'on':''}">Körper</button><button data-act="hole" class="${h===true?'on':''}">Bohrung</button></div>`;
 const mirrorRow=`<h4>Spiegeln</h4><div class="rotadd">${[0,1,2].map(i=>`<button data-mirror="${i}" title="An der ${'XYZ'[i]}-Achse spiegeln">⇋ ${'XYZ'[i]}</button>`).join('')}</div>`;
+const ROUND=new Set(['cylinder','cone','sphere']);
+// Durchmesser-Feld, wenn alle gewählten Objekte rund sind; leer, wenn oval oder unterschiedlich
+function diamRow(list){
+  if(!list.length||!list.every(o=>ROUND.has(o.type)))return '';
+  const d=list[0].size[0],same=list.every(o=>o.size[0]===d&&o.size[1]===d);
+  return `<label class="row diam"><b>Durchmesser (mm)</b><input type="number" step="any" min="0.1" data-diam value="${same?fmt(d):''}" placeholder="${list.length>1?'verschieden':'oval'}"></label>`;
+}
+function setDiameter(list,v){
+  for(const o of list){
+    const bottom=getRender(o).bbox.min[2];
+    o.size=o.type==='sphere'?[v,v,v]:[v,v,o.size[2]];
+    o.pos[2]=r4(o.pos[2]+bottom-getRender(o).bbox.min[2]); // Unterkante bleibt, wo sie war
+  }
+  commit();
+}
 function renderProps(){
   const sel=selObjs();let h='';
   if(!sel.length){
@@ -1032,6 +1050,7 @@ function renderProps(){
     ${o.type==='text'?`<h4>Text</h4><input type="text" class="txt" data-text value="${esc(o.text)}" maxlength="60">
     <div class="row"><select data-font>${FONTS.map(f=>`<option ${f===o.font?'selected':''}>${f}</option>`).join('')}</select>
     <label class="chk" style="margin:0"><input type="checkbox" data-bold ${o.bold?'checked':''}> Fett</label></div>`:''}
+    ${diamRow([o])}
     <h4>Größe (mm)</h4>${xyz('size',o.size,'any')}
     <label class="chk"><input type="checkbox" data-lock ${lockProp?'checked':''}> Proportional skalieren</label>
     <h4>Position – Mitte (mm)</h4>${xyz('pos',o.pos,'any')}
@@ -1045,6 +1064,7 @@ function renderProps(){
     const allHole=sel.every(o=>o.hole),noHole=sel.every(o=>!o.hole);
     h=`<h3>${sel.length} Objekte ausgewählt</h3>${segHole(allHole?true:noHole?false:null)}
     ${allHole?'':`<label class="row">Farbe (alle Körper) <input type="color" data-color value="${(sel.find(o=>!o.hole)||{}).color||'#888888'}"></label>`}
+    ${diamRow(sel)}
     <h4>Ausrichten</h4>
     <div class="align">
       <span>X</span><button data-align="0,0">Links</button><button data-align="0,1">Mitte</button><button data-align="0,2">Rechts</button>
@@ -1069,6 +1089,7 @@ props.addEventListener('change',e=>{
   if('lock' in d){lockProp=t.checked;return;}
   if('plate' in d){if(v>=20&&v<=2000){plate[d.plate]=v;buildGrid();commit();}else renderProps();return;}
   if('color' in d){for(const o of sel)if(!o.hole)o.color=t.value;commit();return;}
+  if('diam' in d){if(v>0)setDiameter(sel,r4(v));else renderProps();return;}
   const o=sel[0];if(!o)return;
   if('text' in d){setTextProp(o,'text',t.value);return;}
   if('font' in d){setTextProp(o,'font',t.value);return;}
@@ -1088,7 +1109,8 @@ let hoverText='',flash='',flashTimer=0;
 function setStatus(s){flash=s;clearTimeout(flashTimer);flashTimer=setTimeout(()=>{flash='';showStatus();},4000);showStatus();}
 function showStatus(){
   const sel=selObjs();let s='';
-  if(sel.length===1){const b=getRender(sel[0]).bbox;s=`${label(sel[0])}: ${fmt(b.max[0]-b.min[0])} × ${fmt(b.max[1]-b.min[1])} × ${fmt(b.max[2]-b.min[2])} mm`;}
+  if(sel.length===1){const o=sel[0],b=getRender(o).bbox;s=`${label(o)}: ${fmt(b.max[0]-b.min[0])} × ${fmt(b.max[1]-b.min[1])} × ${fmt(b.max[2]-b.min[2])} mm`;
+    if(ROUND.has(o.type)&&o.size[0]===o.size[1])s+=` · Ø ${fmt(o.size[0])} mm`;}
   else if(sel.length)s=`${sel.length} Objekte ausgewählt`;
   statusEl.textContent=[flash,s,hoverText].filter(Boolean).join('   ·   ')||'Bereit';
 }

@@ -23,6 +23,7 @@ Danach `http://localhost:8765/mini-tinkercad.html` aufrufen.
 - Ziehgriffe im 3D-Fenster für Größe (Ecken und Kanten), Höhe, Anheben und Drehen um X, Y und Z in 15°-Schritten. Mit Umschalt wird proportional skaliert bzw. in 1°-Schritten gedreht.
 - Text in verschiedenen Systemschriften, wahlweise fett. Als Bohrung in einen Körper gruppiert ergibt er eine Gravur.
 - Spiegeln an der X-, Y- oder Z-Achse, bei mehreren Objekten um deren gemeinsame Mitte
+- Bei Zylinder, Kegel und Kugel lässt sich der Durchmesser direkt eingeben, auch für mehrere runde Objekte auf einmal (z.B. alle Bohrungen auf 5,5 mm). Die Unterkante bleibt dabei liegen.
 - Größe, Position und Drehung als genaue Werte in mm bzw. Grad, Raster zum Einrasten, Ausrichten mehrerer Objekte, „Auf Ebene legen“
 - Rückgängig und Wiederholen, Duplizieren, Kopieren und Einfügen
 - STL-Export mit geschlossenen Netzen und STL-Import
