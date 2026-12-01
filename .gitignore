@@ -1,0 +1,10 @@
+# Exporte und Testdateien
+*.stl
+*.mtc.json
+
+# Lokale Einstellungen
+.claude/settings.local.json
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
