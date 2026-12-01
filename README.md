@@ -1,28 +1,32 @@
 # Mini-Tinkercad
 
-Ein kleines, offline lauffähiges CAD-Werkzeug für einfache 3D-Druck-Modelle, angelehnt an die Bedienlogik von Tinkercad. Alles steckt in einer einzigen HTML-Datei, ohne externe Bibliotheken.
+> **Dieses Projekt ist vibe-codet.** Der gesamte Code wurde von der KI Claude (Anthropic) geschrieben. M0nkeynaut hat die Anforderungen formuliert, die Ergebnisse ausprobiert und über die nächsten Schritte entschieden, den Code aber nicht Zeile für Zeile selbst geschrieben oder geprüft. Wer das Programm nutzt oder den Code übernimmt, sollte das wissen und Ergebnisse vor dem Druck kontrollieren.
+
+Mini-Tinkercad ist ein kleines CAD-Werkzeug für einfache 3D-Druck-Modelle. Die Bedienung orientiert sich an Tinkercad. Das ganze Programm steckt in einer einzigen HTML-Datei, die ohne externe Bibliotheken und ohne Internetverbindung läuft.
 
 ## Starten
 
-`mini-tinkercad.html` per Doppelklick im Browser öffnen (Chrome, Edge oder Firefox). Es braucht weder Installation noch Internet.
+`mini-tinkercad.html` per Doppelklick in Chrome, Edge oder Firefox öffnen. Eine Installation ist nicht nötig.
 
-Alternativ über einen beliebigen Webserver ausliefern, z.B. lokal:
+Man kann die Datei auch über einen Webserver ausliefern, lokal zum Beispiel so:
 
 ```
 python -m http.server 8765
 ```
 
-danach `http://localhost:8765/mini-tinkercad.html` aufrufen.
+Danach `http://localhost:8765/mini-tinkercad.html` aufrufen.
 
 ## Funktionen
 
-- Grundformen: Würfel, Zylinder, Kugel, Kegel, Pyramide, Keil, Bohrung-Würfel und Bohrung-Zylinder
-- Körper/Bohrung: Gruppieren zieht Bohrungen von Körpern ab (CSG). Gruppen lassen sich verschachteln und wieder aufheben.
-- Ziehgriffe im 3D-Fenster: Größe (Ecken/Kanten), Höhe, Anheben und Drehen um X/Y/Z in 15°-Schritten (Umschalt = proportional bzw. 1°)
-- Größe, Position und Drehung zusätzlich als genaue Werte in mm bzw. Grad, Raster zum Einrasten, Ausrichten, „Auf Ebene legen“
-- Rückgängig/Wiederholen, Duplizieren, Kopieren/Einfügen
-- STL-Export (geschlossene Netze) und STL-Import
-- Projekte als `.json` speichern und öffnen, zusätzlich automatische Speicherung im Browser
+- Grundformen Würfel, Zylinder, Kugel, Kegel, Pyramide, Keil und Text sowie Bohrung-Würfel und Bohrung-Zylinder
+- Körper und Bohrungen: Beim Gruppieren werden Bohrungen von den Körpern abgezogen. Gruppen lassen sich verschachteln und wieder aufheben.
+- Ziehgriffe im 3D-Fenster für Größe (Ecken und Kanten), Höhe, Anheben und Drehen um X, Y und Z in 15°-Schritten. Mit Umschalt wird proportional skaliert bzw. in 1°-Schritten gedreht.
+- Text in verschiedenen Systemschriften, wahlweise fett. Als Bohrung in einen Körper gruppiert ergibt er eine Gravur.
+- Spiegeln an der X-, Y- oder Z-Achse, bei mehreren Objekten um deren gemeinsame Mitte
+- Größe, Position und Drehung als genaue Werte in mm bzw. Grad, Raster zum Einrasten, Ausrichten mehrerer Objekte, „Auf Ebene legen“
+- Rückgängig und Wiederholen, Duplizieren, Kopieren und Einfügen
+- STL-Export mit geschlossenen Netzen und STL-Import
+- Projekte als `.json` speichern und öffnen, dazu eine automatische Speicherung im Browser
 
 ## Bedienung
 
@@ -32,21 +36,28 @@ danach `http://localhost:8765/mini-tinkercad.html` aufrufen.
 | Ansicht verschieben | Mittlere Maustaste oder Umschalt + rechts ziehen |
 | Zoomen | Mausrad |
 | Objekt verschieben | Links ziehen, Pfeiltasten (Umschalt = 10×) |
-| Hoch/runter | Strg + ziehen, Bild↑ / Bild↓ |
+| Hoch/runter | Strg + ziehen, Bild↑ / Bild↓, dunkler Griff über dem Objekt |
 | Gruppieren / aufheben | Strg+G / Strg+Umschalt+G |
 | Körper ↔ Bohrung | H |
 | Auf Ebene legen | D |
 | Einpassen | F |
 
-Alle Tastenkürzel zeigt der **?**-Knopf in der App.
+Alle Tastenkürzel zeigt der ?-Knopf in der App.
 
 ## Hinweise
 
-- Die automatische Speicherung im Browser gilt pro Adresse. Eine per Doppelklick geöffnete Datei und eine Server-Version teilen sich die gespeicherte Szene nicht. Zum Austausch „Speichern“/„Öffnen“ verwenden.
-- Nicht gruppierte Bohrungen werden nicht exportiert.
+Die automatische Speicherung im Browser gilt jeweils nur für eine Adresse. Eine per Doppelklick geöffnete Datei und eine Version auf einem Server teilen sich die gespeicherte Szene deshalb nicht. Zum Austausch dienen „Speichern“ und „Öffnen“.
+
+Nicht gruppierte Bohrungen werden nicht exportiert.
+
+Text wird aus einem Pixelraster der Schrift erzeugt. Die Kanten sind dadurch fein gestuft, eine Stufe ist etwa 1/100 der Texthöhe.
+
+## Mitwirkende
+
+- M0nkeynaut: Idee, Anforderungen, Tests
+- Claude (Anthropic): Code und Dokumentation, in den Commits als Co-Autor eingetragen
 
 ## Ideen für später
 
-- Text-Formen
 - Arbeitsebene auf schräge Flächen legen
-- Spiegeln
+- Glattere Textkanten (Umrisse statt Pixelraster)
