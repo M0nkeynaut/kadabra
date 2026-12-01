@@ -110,7 +110,8 @@ canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
     <tr><td>Ansicht drehen</td><td>Rechte Maustaste ziehen</td></tr>
     <tr><td>Ansicht verschieben</td><td>Mittlere Maustaste oder <kbd>Umschalt</kbd>+rechts ziehen</td></tr>
     <tr><td>Zoomen</td><td>Mausrad</td></tr>
-    <tr><td>Größe / Drehung</td><td>Zahlen rechts im Eigenschaften-Feld eingeben (Enter)</td></tr>
+    <tr><td>Griffe</td><td>Weiße Quadrate unten = Größe (Ecken/Kanten), oben Mitte = Höhe, dunkler Punkt darüber = anheben, farbige Bögen = drehen um X/Y/Z (15°-Schritte). Mit <kbd>Umschalt</kbd>: proportional bzw. 1°-Schritte</td></tr>
+    <tr><td>Genaue Werte</td><td>Zahlen rechts im Eigenschaften-Feld eingeben (Enter)</td></tr>
     <tr><td>Bohrung</td><td>Objekt auf „Bohrung“ stellen (<kbd>H</kbd>), mit Körper markieren, gruppieren → wird abgezogen</td></tr>
     <tr><td>Gruppieren</td><td><kbd>Strg</kbd>+<kbd>G</kbd>, aufheben <kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>G</kbd></td></tr>
     <tr><td>Weitere Tasten</td><td><kbd>D</kbd> auf Ebene legen, <kbd>F</kbd> einpassen, <kbd>Strg</kbd>+<kbd>D</kbd> duplizieren, <kbd>Strg</kbd>+<kbd>C</kbd>/<kbd>V</kbd>, <kbd>Strg</kbd>+<kbd>A</kbd>, <kbd>Entf</kbd>, <kbd>Esc</kbd>, <kbd>Strg</kbd>+<kbd>Z</kbd>/<kbd>Y</kbd></td></tr>
@@ -289,12 +290,19 @@ function decompose(M){
   const size=[V.len(c0),V.len(c1),V.len(c2)];
   const x=V.norm(c0);const y=V.norm(V.sub(c1,V.scale(x,V.dot(c1,x))));const z=V.cross(x,y);
   const R=[[x[0],y[0],z[0]],[x[1],y[1],z[1]],[x[2],y[2],z[2]]];
+  return {pos:[M[0][3],M[1][3],M[2][3]].map(r4),rot:eulerFromR(R),size:size.map(r4)};
+}
+function eulerFromR(R){
   let rx,ry,rz;
   ry=Math.asin(Math.max(-1,Math.min(1,-R[2][0])));
   if(Math.abs(Math.cos(ry))>1e-6){rx=Math.atan2(R[2][1],R[2][2]);rz=Math.atan2(R[1][0],R[0][0]);}
   else{rz=0;rx=Math.atan2(-R[1][2],R[1][1]);}
-  return {pos:[M[0][3],M[1][3],M[2][3]].map(r4),rot:[rx,ry,rz].map(a=>r4(a/DEG)),size:size.map(r4)};
+  return [rx,ry,rz].map(a=>r4(a/DEG));
 }
+const tr3=R=>[[R[0][0],R[1][0],R[2][0]],[R[0][1],R[1][1],R[2][1]],[R[0][2],R[1][2],R[2][2]]];
+const mv3=(R,v)=>[R[0][0]*v[0]+R[0][1]*v[1]+R[0][2]*v[2],R[1][0]*v[0]+R[1][1]*v[1]+R[1][2]*v[2],R[2][0]*v[0]+R[2][1]*v[1]+R[2][2]*v[2]];
+const mul3=(A,B)=>[0,1,2].map(r=>[0,1,2].map(c=>A[r][0]*B[0][c]+A[r][1]*B[1][c]+A[r][2]*B[2][c]));
+function axisRot(k,a){const c=Math.cos(a),s=Math.sin(a);return k===0?[[1,0,0],[0,c,-s],[0,s,c]]:k===1?[[c,0,s],[0,1,0],[-s,0,c]]:[[c,-s,0],[s,c,0],[0,0,1]];}
 
 /* ================= Szene ================= */
 let objects=[];let selection=new Set();let nextId=1;
@@ -442,11 +450,11 @@ float d=max(dot(n,l1),0.0)*0.6+max(dot(n,l2),0.0)*0.25+0.32;
 float s=pow(max(dot(n,normalize(l1+v)),0.0),40.0)*0.12;
 gl_FragColor=vec4(uColor.rgb*d+s,uColor.a);}`);
 const lineProg=makeProg(
-`attribute vec3 aPos;uniform mat4 uVP;void main(){gl_Position=uVP*vec4(aPos,1.0);}`,
+`attribute vec3 aPos;uniform mat4 uVP;uniform float uPS;void main(){gl_Position=uVP*vec4(aPos,1.0);gl_PointSize=uPS;}`,
 `precision mediump float;uniform vec4 uColor;void main(){gl_FragColor=uColor;}`);
 const U={
   mVP:gl.getUniformLocation(meshProg,'uVP'),mColor:gl.getUniformLocation(meshProg,'uColor'),mEye:gl.getUniformLocation(meshProg,'uEye'),
-  lVP:gl.getUniformLocation(lineProg,'uVP'),lColor:gl.getUniformLocation(lineProg,'uColor')
+  lVP:gl.getUniformLocation(lineProg,'uVP'),lColor:gl.getUniformLocation(lineProg,'uColor'),lPS:gl.getUniformLocation(lineProg,'uPS')
 };
 function buf(data){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);return b;}
 let grid={};
@@ -522,6 +530,92 @@ function project(p,VP){
   if(w<=0)return null;return [(x/w+1)/2*canvas.clientWidth,(1-y/w)/2*canvas.clientHeight];
 }
 
+/* ================= Griffe ================= */
+const AX=[[1,0,0],[0,1,0],[0,0,1]];
+const PLANE_UV=[[1,2],[2,0],[0,1]]; // Drehebene je Achse (u -> v = positive Drehrichtung)
+const AXCOL=[[0.85,0.2,0.2,1],[0.2,0.6,0.25,1],[0.15,0.4,0.85,1]];
+let hoverHandle=null;
+const handleKey=h=>h?h.kind+(h.sx||0)+(h.sy||0)+(h.k===undefined?'':h.k):null;
+function handlesFor(o){
+  const R=rotMat(o.rot),s=o.size,L2W=l=>V.add(o.pos,mv3(R,l)),H=[];
+  for(const sx of [-1,0,1])for(const sy of [-1,0,1]){if(sx||sy)H.push({kind:'side',sx,sy,p:L2W([sx*s[0]/2,sy*s[1]/2,-s[2]/2])});}
+  H.push({kind:'top',p:L2W([0,0,s[2]/2])});
+  const bb=getRender(o).bbox,c=[0,1,2].map(i=>(bb.min[i]+bb.max[i])/2),eye=camEye();
+  H.push({kind:'lift',p:[c[0],c[1],bb.max[2]+cam.dist*0.06]});
+  const r=V.len(V.sub(bb.max,bb.min))/2+cam.dist*0.035;
+  const sgn=v=>v>=0?1:-1;
+  const mids=[Math.atan2(1,sgn(eye[1]-c[1])),Math.atan2(sgn(eye[0]-c[0]),1),Math.atan2(eye[1]-c[1],eye[0]-c[0])+0.75];
+  for(let k=0;k<3;k++){
+    const [ui,vi]=PLANE_UV[k],pts=[];
+    for(let i=0;i<=16;i++){const t=mids[k]-0.42+0.84*i/16,p=c.slice();p[ui]+=r*Math.cos(t);p[vi]+=r*Math.sin(t);pts.push(p);}
+    H.push({kind:'rot',k,c,pts});
+  }
+  return H;
+}
+function segDist(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;let t=l?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy);}
+function pickHandle(x,y){
+  if(selection.size!==1)return null;
+  const o=selObjs()[0];if(!o)return null;
+  const VP=viewProj();let best=null,bd=Infinity;
+  for(const h of handlesFor(o)){
+    let d=Infinity;
+    if(h.pts){const P=h.pts.map(p=>project(p,VP));for(let i=0;i<P.length-1;i++)if(P[i]&&P[i+1])d=Math.min(d,segDist([x,y],P[i],P[i+1]));d+=2;}
+    else{const s=project(h.p,VP);if(s)d=Math.hypot(s[0]-x,s[1]-y);}
+    if(d<9&&d<bd){bd=d;best=h;}
+  }
+  return best;
+}
+function angleIn(k,c,p){const [ui,vi]=PLANE_UV[k],d=V.sub(p,c);return Math.atan2(d[vi],d[ui]);}
+function startHandleDrag(o,h,x,y){
+  const R=rotMat(o.rot),base={o,h,R,pos0:o.pos.slice(),size0:o.size.slice(),moved:false};
+  const ray=getRay(x,y);
+  if(h.kind==='side')drag={mode:'scale',...base,n:mv3(R,[0,0,1]),pp:h.p};
+  else if(h.kind==='top'){
+    const az=mv3(R,[0,0,1]),f=camBasis().f;let n=V.sub(f,V.scale(az,V.dot(f,az)));
+    if(V.len(n)<1e-6)n=camBasis().u;drag={mode:'scaleTop',...base,n:V.norm(n),pp:h.p};
+  }else if(h.kind==='lift'){
+    const n=[Math.cos(cam.yaw),Math.sin(cam.yaw),0],st=intersectPlane(ray,h.p,n)||h.p;
+    drag={mode:'move',vertical:true,n,p:h.p,start:st,orig:new Map([[o.id,o.pos.slice()]]),moved:false};
+  }else{
+    const p=intersectPlane(ray,h.c,AX[h.k]);if(!p)return false;
+    drag={mode:'rotate',...base,k:h.k,c:h.c,last:angleIn(h.k,h.c,p),acc:0};
+  }
+  return true;
+}
+function handleDragMove(x,y,shift){
+  const o=drag.o,s0=drag.size0,minS=Math.max(snapVal(),0.1);
+  if(drag.mode==='rotate'){
+    const p=intersectPlane(getRay(x,y),drag.c,AX[drag.k]);if(!p)return;
+    const a=angleIn(drag.k,drag.c,p);let da=a-drag.last;
+    if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;
+    drag.acc+=da;drag.last=a;
+    const step=shift?1:15,deg=Math.round(drag.acc/DEG/step)*step,Rk=axisRot(drag.k,deg*DEG);
+    o.rot=eulerFromR(mul3(Rk,drag.R));
+    o.pos=V.add(drag.c,mv3(Rk,V.sub(drag.pos0,drag.c))).map(r4);
+    drag.moved=drag.moved||deg!==0;
+    hoverText=`Drehung um ${'XYZ'[drag.k]}: ${deg}°  (Umschalt = 1°-Schritte)`;
+  }else{
+    const p=intersectPlane(getRay(x,y),drag.pp,drag.n);if(!p)return;
+    const L=mv3(tr3(drag.R),V.sub(p,drag.pos0));
+    let nx=s0[0],ny=s0[1],nz=s0[2],off;
+    if(drag.mode==='scale'){
+      const {sx,sy}=drag.h;
+      if(sx)nx=Math.max(minS,snapTo(sx*L[0]+s0[0]/2));
+      if(sy)ny=Math.max(minS,snapTo(sy*L[1]+s0[1]/2));
+      if(shift){const f=sx&&sy?Math.max(nx/s0[0],ny/s0[1]):sx?nx/s0[0]:ny/s0[1];nx=r4(s0[0]*f);ny=r4(s0[1]*f);nz=r4(s0[2]*f);}
+      off=[sx*(nx-s0[0])/2,sy*(ny-s0[1])/2,(nz-s0[2])/2];
+    }else{
+      nz=Math.max(minS,snapTo(L[2]+s0[2]/2));
+      if(shift){const f=nz/s0[2];nx=r4(s0[0]*f);ny=r4(s0[1]*f);}
+      off=[0,0,(nz-s0[2])/2];
+    }
+    o.size=[nx,ny,nz];o.pos=V.add(drag.pos0,mv3(drag.R,off)).map(r4);
+    drag.moved=drag.moved||nx!==s0[0]||ny!==s0[1]||nz!==s0[2];
+    hoverText=`Größe ${fmt(nx)} × ${fmt(ny)} × ${fmt(nz)} mm  (Umschalt = proportional)`;
+  }
+  showStatus();requestRender();
+}
+
 /* ================= Zeichnen ================= */
 function hexRGB(h){const n=parseInt(h.slice(1),16);return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255];}
 let needDraw=false;
@@ -553,12 +647,32 @@ function draw(){
   // Auswahlrahmen
   const sel=selObjs();
   if(sel.length){
-    const L=[];
-    for(const o of sel){const {min:a,max:b}=getRender(o).bbox;const P=[[a[0],a[1],a[2]],[b[0],a[1],a[2]],[b[0],b[1],a[2]],[a[0],b[1],a[2]],[a[0],a[1],b[2]],[b[0],a[1],b[2]],[b[0],b[1],b[2]],[a[0],b[1],b[2]]];
-      for(const [i,j] of [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]])L.push(...P[i],...P[j]);}
-    gl.useProgram(lineProg);gl.disableVertexAttribArray(1);gl.disable(gl.DEPTH_TEST);
-    gl.bindBuffer(gl.ARRAY_BUFFER,bboxBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(L),gl.DYNAMIC_DRAW);
-    drawLines(bboxBuf,L.length/3,[0.11,0.44,0.85,1]);gl.enable(gl.DEPTH_TEST);
+    const L=[],EDGES=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+    for(const o of sel){
+      let P;
+      if(sel.length===1){const R=rotMat(o.rot),s=o.size;P=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]].map(q=>V.add(o.pos,mv3(R,[q[0]*s[0]/2,q[1]*s[1]/2,q[2]*s[2]/2])));}
+      else{const {min:a,max:b}=getRender(o).bbox;P=[[a[0],a[1],a[2]],[b[0],a[1],a[2]],[b[0],b[1],a[2]],[a[0],b[1],a[2]],[a[0],a[1],b[2]],[b[0],a[1],b[2]],[b[0],b[1],b[2]],[a[0],b[1],b[2]]];}
+      for(const [i,j] of EDGES)L.push(...P[i],...P[j]);
+    }
+    gl.useProgram(lineProg);gl.disableVertexAttribArray(1);gl.disable(gl.DEPTH_TEST);gl.uniform1f(U.lPS,1);
+    const dyn=(arr,mode,c)=>{gl.bindBuffer(gl.ARRAY_BUFFER,bboxBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.DYNAMIC_DRAW);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);gl.uniform4fv(U.lColor,c);gl.drawArrays(mode,0,arr.length/3);};
+    dyn(L,gl.LINES,[0.11,0.44,0.85,1]);
+    if(sel.length===1&&!(drag&&drag.mode==='move'&&!drag.vertical)){
+      const H=handlesFor(sel[0]),hk=drag&&drag.h?handleKey(drag.h):handleKey(hoverHandle);
+      for(const h of H.filter(h=>h.kind==='rot')){
+        const A=[];for(let i=0;i<h.pts.length-1;i++)A.push(...h.pts[i],...h.pts[i+1]);
+        const c=AXCOL[h.k],hot=handleKey(h)===hk;
+        dyn(A,gl.LINES,hot?[1,0.55,0,1]:c);
+        const e=h.pts[h.pts.length-1];gl.uniform1f(U.lPS,(hot?10:8)*dpr);dyn(e,gl.POINTS,hot?[1,0.55,0,1]:c);gl.uniform1f(U.lPS,1);
+      }
+      for(const h of H.filter(h=>!h.pts)){
+        const hot=handleKey(h)===hk,lift=h.kind==='lift';
+        gl.uniform1f(U.lPS,(lift?13:11)*dpr);dyn(h.p,gl.POINTS,hot?[1,0.55,0,1]:lift?[0.15,0.2,0.3,1]:[0.11,0.3,0.6,1]);
+        gl.uniform1f(U.lPS,(lift?7:7)*dpr);dyn(h.p,gl.POINTS,lift?[0.6,0.7,0.85,1]:[1,1,1,1]);
+      }
+      gl.uniform1f(U.lPS,1);
+    }
+    gl.enable(gl.DEPTH_TEST);
   }
 }
 
@@ -734,6 +848,8 @@ canvas.addEventListener('pointerdown',e=>{
   canvas.focus();canvas.setPointerCapture(e.pointerId);
   const {x,y}=localXY(e);
   if(e.button===0){
+    const hh=pickHandle(x,y);
+    if(hh&&startHandleDrag(selObjs()[0],hh,x,y)){requestRender();return;}
     const hit=pick(x,y);
     if(hit){
       if(e.shiftKey){if(selection.has(hit.id))selection.delete(hit.id);else selection.add(hit.id);}
@@ -751,9 +867,13 @@ canvas.addEventListener('pointerdown',e=>{
 canvas.addEventListener('pointermove',e=>{
   const {x,y}=localXY(e);
   if(!drag){
+    const h=pickHandle(x,y);
+    if(handleKey(h)!==handleKey(hoverHandle)){hoverHandle=h;requestRender();}
+    canvas.style.cursor=h?(h.kind==='rot'?'grab':h.kind==='lift'?'ns-resize':'pointer'):'';
     const p=intersectPlane(getRay(x,y),[0,0,0],[0,0,1]);
-    hoverText=p?`X ${p[0].toFixed(1)}  Y ${p[1].toFixed(1)} mm`:'';showStatus();return;
+    hoverText=h?{side:'Größe ändern (Umschalt = proportional)',top:'Höhe ändern',lift:'Anheben / absenken',rot:'Drehen (Umschalt = 1°-Schritte)'}[h.kind]:p?`X ${p[0].toFixed(1)}  Y ${p[1].toFixed(1)} mm`:'';showStatus();return;
   }
+  if(drag.mode==='scale'||drag.mode==='scaleTop'||drag.mode==='rotate'){handleDragMove(x,y,e.shiftKey);return;}
   if(drag.mode==='move'){
     const p=intersectPlane(getRay(x,y),drag.p,drag.n);if(!p)return;
     const d=V.sub(p,drag.start);const dx=drag.vertical?0:snapTo(d[0]),dy=drag.vertical?0:snapTo(d[1]),dz=drag.vertical?snapTo(d[2]):0;
@@ -776,7 +896,7 @@ canvas.addEventListener('pointermove',e=>{
 });
 canvas.addEventListener('pointerup',e=>{
   if(!drag)return;
-  if(drag.mode==='move'){if(drag.moved)commit();else updateUI();}
+  if(['move','scale','scaleTop','rotate'].includes(drag.mode)){if(drag.moved)commit();else updateUI();}
   else if(drag.mode==='box'){
     rubber.style.display='none';
     if(drag.moved){

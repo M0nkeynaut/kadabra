@@ -3,7 +3,7 @@
 *.mtc.json
 
 # Lokale Einstellungen
-.claude/settings.local.json
+.claude/
 .vscode/
 .DS_Store
 Thumbs.db

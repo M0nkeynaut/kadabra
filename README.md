@@ -18,7 +18,8 @@ danach `http://localhost:8765/mini-tinkercad.html` aufrufen.
 
 - Grundformen: Würfel, Zylinder, Kugel, Kegel, Pyramide, Keil, Bohrung-Würfel und Bohrung-Zylinder
 - Körper/Bohrung: Gruppieren zieht Bohrungen von Körpern ab (CSG). Gruppen lassen sich verschachteln und wieder aufheben.
-- Größe, Position und Drehung in mm bzw. Grad, Raster zum Einrasten, Ausrichten, „Auf Ebene legen“
+- Ziehgriffe im 3D-Fenster: Größe (Ecken/Kanten), Höhe, Anheben und Drehen um X/Y/Z in 15°-Schritten (Umschalt = proportional bzw. 1°)
+- Größe, Position und Drehung zusätzlich als genaue Werte in mm bzw. Grad, Raster zum Einrasten, Ausrichten, „Auf Ebene legen“
 - Rückgängig/Wiederholen, Duplizieren, Kopieren/Einfügen
 - STL-Export (geschlossene Netze) und STL-Import
 - Projekte als `.json` speichern und öffnen, zusätzlich automatische Speicherung im Browser
@@ -46,7 +47,6 @@ Alle Tastenkürzel zeigt der **?**-Knopf in der App.
 
 ## Ideen für später
 
-- Ziehgriffe zum Skalieren und Drehen im 3D-Fenster
 - Text-Formen
 - Arbeitsebene auf schräge Flächen legen
 - Spiegeln
