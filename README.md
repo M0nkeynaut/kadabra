@@ -67,8 +67,8 @@ Text wird aus einem Pixelraster der Schrift erzeugt. Die Kanten sind dadurch fei
 
 ## Mitwirkende
 
-- M0nkeynaut: Idee, Anforderungen, Tests
-- Claude (Anthropic): Code und Dokumentation, in den Commits als Co-Autor eingetragen
+- [M0nkeynaut](https://github.com/M0nkeynaut): Idee, Anforderungen, Tests
+- [Claude](https://claude.ai) (Anthropic, Opus 4.6): Code und Dokumentation, in den Commits als Co-Autor eingetragen
 
 ## Ideen für später
 
