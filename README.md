@@ -74,3 +74,7 @@ Text wird aus einem Pixelraster der Schrift erzeugt. Die Kanten sind dadurch fei
 
 - Arbeitsebene auf schräge Flächen legen
 - Glattere Textkanten (Umrisse statt Pixelraster)
+
+---
+
+*Vibe-codet mit [Claudet](https://claude.ai) (Anthropic).*
