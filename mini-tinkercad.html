@@ -80,6 +80,11 @@ canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
 .modal table{border-collapse:collapse;width:100%}
 .modal td{padding:3px 6px;border-bottom:1px solid #eef1f5;vertical-align:top}
 .modal td:first-child{white-space:nowrap;color:#345}
+#gf .box{max-width:680px}
+#gf label{display:flex;align-items:center;gap:8px;margin:6px 0}
+#gf input[type=number]{width:80px;padding:4px 6px;border:1px solid #c9d3de;border-radius:5px}
+.gf-result{background:#eef4fb;border-radius:6px;padding:10px 12px;margin:12px 0;font-size:13px;line-height:1.6}
+.gf-result b{color:#1d6fd8}
 </style>
 </head>
 <body>
@@ -95,6 +100,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
     <button data-act="drop" title="Auf Arbeitsebene legen (D)">Auf Ebene</button>
     <button data-act="delete" title="Löschen (Entf)">Löschen</button>
     <button data-act="paint" title="Färben: Flächen, Pinsel, Radierer (P)">Färben</button>
+    <button data-act="gridfinity" title="Gridfinity-Grundplatten und -Behälter erzeugen">Gridfinity</button>
     <span class="sep"></span>
     <label>Raster <select id="snap">
       <option value="0.1">0,1 mm</option><option value="0.25">0,25 mm</option><option value="0.5">0,5 mm</option>
@@ -154,6 +160,33 @@ canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
     <tr><td>Speichern</td><td>Die Szene wird automatisch im Browser gemerkt. „Speichern“ lädt zusätzlich eine Projektdatei (.json) herunter.</td></tr>
   </table>
   <p style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0"><a href="anleitung.html" target="_blank" rel="noopener">Ausführliche Anleitung mit Tipps zu CAD und 3D-Druck</a><button data-act="help-close" class="primary">Schließen</button></p>
+</div></div>
+<div id="gf" class="modal hidden"><div class="box" style="max-width:700px">
+  <h2 style="margin-top:0">Gridfinity-Generator</h2>
+  <div style="display:flex;gap:4px;margin-bottom:12px">
+    <button class="gf-tab primary" data-gftab="gfBase">Grundplatte</button>
+    <button class="gf-tab" data-gftab="gfBin">Behälter</button>
+  </div>
+  <div id="gfBase" class="gf-panel">
+    <p style="margin-top:0">Aussenmasse eingeben – die Grundplatte wird automatisch berechnet und zentriert.</p>
+    <label>Breite (mm): <input type="number" id="gfBW" value="300" min="42" step="1"></label>
+    <label>Tiefe (mm): <input type="number" id="gfBD" value="300" min="42" step="1"></label>
+    <label>Toleranz (mm): <input type="number" id="gfBT" value="0.5" min="0" max="5" step="0.1"></label>
+    <div id="gfBaseInfo" class="gf-result"></div>
+    <button data-act="gf-gen-base" class="primary" style="margin-top:8px">Grundplatte erzeugen</button>
+  </div>
+  <div id="gfBin" class="gf-panel" hidden>
+    <p style="margin-top:0">Standard-Behälter konfigurieren.</p>
+    <label>Rastereinheiten X: <input type="number" id="gfBUX" value="2" min="1" max="20" step="1"></label>
+    <label>Rastereinheiten Y: <input type="number" id="gfBUY" value="2" min="1" max="20" step="1"></label>
+    <label>Höheneinheiten (7 mm): <input type="number" id="gfBUH" value="6" min="1" max="20" step="1"></label>
+    <label>Wandstärke (mm): <input type="number" id="gfBWall" value="1.2" min="0.4" max="5" step="0.1"></label>
+    <label>Bodenstärke (mm): <input type="number" id="gfBFloor" value="0.8" min="0.4" max="5" step="0.1"></label>
+    <label><input type="checkbox" id="gfBLip" checked> Stapellippe</label>
+    <div id="gfBinInfo" class="gf-result"></div>
+    <button data-act="gf-gen-bin" class="primary" style="margin-top:8px">Behälter erzeugen</button>
+  </div>
+  <p style="text-align:right;margin-bottom:0"><button data-act="gf-close">Schliessen</button></p>
 </div></div>
 
 <script>
@@ -1100,6 +1133,10 @@ function doAction(a){
     case 'clearpaint':clearPaintSel();break;
     case 'help':document.getElementById('help').classList.remove('hidden');break;
     case 'help-close':document.getElementById('help').classList.add('hidden');break;
+    case 'gridfinity':document.getElementById('gf').classList.remove('hidden');gfUpdateInfo();break;
+    case 'gf-close':document.getElementById('gf').classList.add('hidden');break;
+    case 'gf-gen-base':gfGenBase();break;
+    case 'gf-gen-bin':gfGenBin();break;
     case 'view-iso':setView(-60,35);break;case 'view-top':setView(-90,89.9);break;
     case 'view-front':setView(-90,0);break;case 'view-right':setView(0,0);break;
     case 'fit':fitView();break;
@@ -1113,6 +1150,14 @@ document.getElementById('fileOpen').addEventListener('change',e=>{
   f.text().then(t=>{const s=JSON.parse(t);if(!Array.isArray(s.objects))throw new Error('Keine Mini-Tinkercad-Projektdatei');resetScene(t);fitView();}).catch(err=>alert('Öffnen fehlgeschlagen: '+err.message));
 });
 document.getElementById('fileStl').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)importSTL(f);});
+document.getElementById('gf').addEventListener('click',e=>{if(e.target.id==='gf')doAction('gf-close');});
+document.querySelectorAll('.gf-tab').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.gf-tab').forEach(b=>{b.classList.toggle('primary',b===btn);});
+  document.querySelectorAll('.gf-panel').forEach(p=>{p.hidden=p.id!==btn.dataset.gftab;});
+  gfUpdateInfo();
+}));
+for(const id of ['gfBW','gfBD','gfBT','gfBUX','gfBUY','gfBUH','gfBWall','gfBFloor','gfBLip'])
+  document.getElementById(id).addEventListener('input',gfUpdateInfo);
 
 /* ================= Formenleiste ================= */
 const ICONS={
@@ -1261,6 +1306,7 @@ new ResizeObserver(()=>requestRender()).observe(canvas);
 /* ================= Tastatur ================= */
 window.addEventListener('keydown',e=>{
   if(e.target.matches('input,select,textarea')){if(e.key==='Enter')e.target.blur();return;}
+  if(!document.getElementById('gf').classList.contains('hidden')){if(e.key==='Escape')doAction('gf-close');return;}
   if(!document.getElementById('help').classList.contains('hidden')){if(e.key==='Escape')doAction('help-close');return;}
   const k=e.key.toLowerCase(),ctrl=e.ctrlKey||e.metaKey,step=snapVal()*(e.shiftKey?10:1);
   if(ctrl&&k==='z'&&!e.shiftKey)undo();
@@ -1490,6 +1536,119 @@ function updateUI(){
   document.getElementById('exportLbl').textContent=sel.length?'Export (Auswahl):':'Export:';
   renderProps();showStatus();requestRender();
 }
+
+/* ================= Gridfinity ================= */
+const GF={UNIT:42,HU:7,CLEAR:0.25,BASE_H:5,SOCK_D:2.6,BIN_BASE_H:4.75,WALL:1.2,FLOOR:0.8,LIP_H:4.4};
+
+function gfBox(cx,cy,z0,w,d,h){
+  const x0=cx-w/2,x1=cx+w/2,y0=cy-d/2,y1=cy+d/2,z1=z0+h;
+  return convexSolid([
+    [[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]],
+    [[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],
+    [[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]],
+    [[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],
+    [[x0,y0,z0],[x0,y1,z0],[x0,y1,z1],[x0,y0,z1]],
+    [[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]]
+  ]);
+}
+
+function gfBaseplate(W,D,tol){
+  const inner=GF.UNIT-GF.CLEAR*2;
+  const outerW=W-tol,outerD=D-tol;
+  const nx=Math.floor(outerW/GF.UNIT),ny=Math.floor(outerD/GF.UNIT);
+  if(nx<1||ny<1)throw new Error('Zu klein für ein Gridfinity-Raster');
+  const gridW=nx*GF.UNIT,gridD=ny*GF.UNIT;
+  const base=gfBox(0,0,0,outerW,outerD,GF.BASE_H);
+  const sockets=[];
+  for(let ix=0;ix<nx;ix++){
+    for(let iy=0;iy<ny;iy++){
+      const cx=(ix+0.5)*GF.UNIT-gridW/2;
+      const cy=(iy+0.5)*GF.UNIT-gridD/2;
+      sockets.push(...gfBox(cx,cy,GF.BASE_H-GF.SOCK_D,inner,inner,GF.SOCK_D+0.01));
+    }
+  }
+  const result=csgSubtract(base,sockets);
+  return {polys:result,nx,ny,outerW,outerD,gridW,gridD};
+}
+
+function gfBin(ux,uy,uh,wall,floor,lip){
+  const w=ux*GF.UNIT-GF.CLEAR*2,d=uy*GF.UNIT-GF.CLEAR*2;
+  const footH=GF.SOCK_D,footClear=0.25;
+  const footSize=GF.UNIT-GF.CLEAR*2-footClear*2;
+  const h=uh*GF.HU+footH;
+  const outer=gfBox(0,0,0,w,d,h);
+  const gridW=ux*GF.UNIT,gridD=uy*GF.UNIT;
+  const allFeet=[];
+  for(let ix=0;ix<ux;ix++)for(let iy=0;iy<uy;iy++){
+    const cx=(ix+0.5)*GF.UNIT-gridW/2,cy=(iy+0.5)*GF.UNIT-gridD/2;
+    allFeet.push(...gfBox(cx,cy,-0.02,footSize,footSize,footH+0.04));
+  }
+  const footGap=csgSubtract(gfBox(0,0,-0.01,w+0.02,d+0.02,footH+0.02),allFeet);
+  let polys=csgSubtract(outer,footGap);
+  const iw=w-wall*2,id=d-wall*2,ih=h-footH-floor;
+  if(iw<=0||id<=0||ih<=0)throw new Error('Wand-/Bodenstärke zu gross für diese Behältergrösse');
+  const cavity=gfBox(0,0,footH+floor,iw,id,ih+0.01);
+  polys=csgSubtract(polys,cavity);
+  if(lip){
+    const lipD=2.6,lipW=0.8;
+    const lipCut=csgSubtract(gfBox(0,0,h-lipD,w+0.02,d+0.02,lipD+0.01),
+                             gfBox(0,0,h-lipD-0.01,w-lipW*2,d-lipW*2,lipD+0.03));
+    polys=csgSubtract(polys,lipCut);
+  }
+  return {polys,w,d,h};
+}
+
+function gfAddMesh(polys,name){
+  fixTJunctions(polys);
+  const {base,dims}=normalizePolys(polys);
+  const mesh=[];
+  for(const p of base)for(const v of p.vs)mesh.push(+v[0].toFixed(6),+v[1].toFixed(6),+v[2].toFixed(6));
+  const o={id:nextId++,type:'mesh',name,hole:false,color:'#5b9bd5',
+    pos:[snapTo(cam.target[0]),snapTo(cam.target[1]),r4(dims[2]/2)],rot:[0,0,0],size:dims,mesh};
+  baseCache.set(o.id,base);objects.push(o);selection=new Set([o.id]);commit();fitView();
+  doAction('gf-close');
+}
+
+function gfUpdateInfo(){
+  const baseEl=document.getElementById('gfBaseInfo');
+  const binEl=document.getElementById('gfBinInfo');
+  if(baseEl){
+    const W=+document.getElementById('gfBW').value,D=+document.getElementById('gfBD').value,tol=+document.getElementById('gfBT').value;
+    const outerW=W-tol,outerD=D-tol;
+    const nx=Math.floor(outerW/GF.UNIT),ny=Math.floor(outerD/GF.UNIT);
+    if(nx>=1&&ny>=1){
+      const gw=nx*GF.UNIT,gd=ny*GF.UNIT;
+      const rx=((outerW-gw)/2).toFixed(1),ry=((outerD-gd)/2).toFixed(1);
+      baseEl.innerHTML=`<b>${nx} × ${ny}</b> Einheiten, Platte: <b>${outerW.toFixed(1)} × ${outerD.toFixed(1)} mm</b><br>Rand links/rechts: ${rx} mm, vorne/hinten: ${ry} mm`;
+    }else baseEl.textContent='Zu klein für ein Raster';
+  }
+  if(binEl){
+    const ux=+document.getElementById('gfBUX').value,uy=+document.getElementById('gfBUY').value,uh=+document.getElementById('gfBUH').value;
+    const w=(ux*GF.UNIT-GF.CLEAR*2),d=(uy*GF.UNIT-GF.CLEAR*2),h=uh*GF.HU+GF.SOCK_D;
+    binEl.innerHTML=`Aussenmass: <b>${w.toFixed(1)} × ${d.toFixed(1)} × ${h.toFixed(1)} mm</b> (inkl. ${GF.SOCK_D} mm Fuss)`;
+  }
+}
+
+function gfGenBase(){
+  const W=+document.getElementById('gfBW').value,D=+document.getElementById('gfBD').value,tol=+document.getElementById('gfBT').value;
+  try{
+    const {polys,nx,ny}=gfBaseplate(W,D,tol);
+    gfAddMesh(polys,`GF-Platte ${nx}×${ny}`);
+  }catch(e){alert(e.message);}
+}
+
+function gfGenBin(){
+  const ux=+document.getElementById('gfBUX').value,uy=+document.getElementById('gfBUY').value,uh=+document.getElementById('gfBUH').value;
+  const wall=+document.getElementById('gfBWall').value,floor=+document.getElementById('gfBFloor').value;
+  const lip=document.getElementById('gfBLip').checked;
+  try{
+    const {polys}=gfBin(ux,uy,uh,wall,floor,lip);
+    gfAddMesh(polys,`GF-Bin ${ux}×${uy}×${uh}`);
+  }catch(e){alert(e.message);}
+}
+
+
+
 
 /* ================= Start ================= */
 buildGrid();

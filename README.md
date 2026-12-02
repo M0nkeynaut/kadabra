@@ -30,6 +30,9 @@ Danach `http://localhost:8765/mini-tinkercad.html` aufrufen.
 - Rückgängig und Wiederholen, Duplizieren, Kopieren und Einfügen
 - Färben: ganze Objekte, Flächen (Füllen bis zu einem einstellbaren Knickwinkel) und Pinselstriche, dazu Radierer. Für den Pinsel wird ein Objekt beim ersten Strich automatisch fein unterteilt. Gruppen behalten die Farben ihrer Teile, abschaltbar pro Gruppe.
 - Export als STL (nur Form) oder 3MF (mit Farben, jedes Objekt als eigenes Teil), jeweils mit geschlossenen Netzen; STL-Import
+- **Gridfinity-Generator** (Knopf „Gridfinity" in der Toolbar):
+  - **Grundplatte:** Aussenmasse eingeben (z. B. 300 × 500 mm für eine Schublade), das Tool berechnet automatisch, wie viele 42-mm-Rastereinheiten passen, und erzeugt die Platte mit Vertiefungen und gleichmässigem Rand
+  - **Standard-Behälter:** Rastereinheiten, Höhe, Wand-/Bodenstärke und optionale Stapellippe konfigurieren
 - Projekte als `.json` speichern und öffnen, dazu eine automatische Speicherung im Browser
 
 ## Bedienung
