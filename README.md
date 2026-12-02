@@ -1,6 +1,6 @@
 # Mini-Tinkercad
 
-> **Dieses Projekt ist vibe-codet.** Der gesamte Code wurde von der KI Claude (Anthropic) geschrieben. M0nkeynaut hat die Anforderungen formuliert, die Ergebnisse ausprobiert und über die nächsten Schritte entschieden, den Code aber nicht Zeile für Zeile selbst geschrieben oder geprüft. Wer das Programm nutzt oder den Code übernimmt, sollte das wissen und Ergebnisse vor dem Druck kontrollieren.
+> **Dieses Projekt ist vibe-codet.** Der gesamte Code wurde von der KI Claudet (Anthropic) geschrieben. M0nkeynaut hat die Anforderungen formuliert, die Ergebnisse ausprobiert und über die nächsten Schritte entschieden, den Code aber nicht Zeile für Zeile selbst geschrieben oder geprüft. Wer das Programm nutzt oder den Code übernimmt, sollte das wissen und Ergebnisse vor dem Druck kontrollieren.
 
 Mini-Tinkercad ist ein kleines CAD-Werkzeug für einfache 3D-Druck-Modelle. Die Bedienung orientiert sich an Tinkercad. Das ganze Programm steckt in einer einzigen HTML-Datei, die ohne externe Bibliotheken und ohne Internetverbindung läuft.
 
@@ -68,7 +68,7 @@ Text wird aus einem Pixelraster der Schrift erzeugt. Die Kanten sind dadurch fei
 ## Mitwirkende
 
 - [M0nkeynaut](https://github.com/M0nkeynaut): Idee, Anforderungen, Tests
-- [Claude](https://claude.ai) (Anthropic, Opus 4.6): Code und Dokumentation, in den Commits als Co-Autor eingetragen
+- [Claudet](https://claude.ai) (Anthropic): Code und Dokumentation, in den Commits als Co-Autor eingetragen
 
 ## Ideen für später
 
