@@ -2,13 +2,17 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>Mini-Tinkercad</title>
+<title>K.A.D.A.B.R.A</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;font-family:system-ui,"Segoe UI",sans-serif;font-size:13px;color:#1f2d3d;background:#f4f6f9;overflow:hidden}
 #app{display:grid;grid-template-columns:96px 1fr 280px;grid-template-rows:48px 1fr;height:100vh}
 #toolbar{grid-column:1/4;display:flex;align-items:center;gap:6px;padding:0 10px;background:#fff;border-bottom:1px solid #d9e0e8;white-space:nowrap;overflow-x:auto}
-.brand{font-weight:700;color:#1d6fd8;margin-right:8px;font-size:15px}
+.brand{display:inline-flex;align-items:center;gap:8px;margin-right:8px;text-decoration:none}
+.brand-logo{flex:none}
+.brand-text{line-height:1.15}
+.brand-name{font-weight:700;color:#1d6fd8;font-size:14px;letter-spacing:.03em}
+.brand-sub{display:block;font-size:8.5px;color:#678;font-weight:400;letter-spacing:.01em}
 button{font:inherit;border:1px solid #c9d3de;background:#fff;border-radius:6px;padding:5px 10px;cursor:pointer;color:inherit}
 button:hover:not(:disabled){background:#eef4fb;border-color:#9fb6d0}
 button:disabled{opacity:.4;cursor:default}
@@ -90,7 +94,24 @@ canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
 <body>
 <div id="app">
   <header id="toolbar">
-    <span class="brand">Mini-Tinkercad</span>
+    <span class="brand">
+      <svg class="brand-logo" viewBox="0 0 36 36" width="30" height="30" aria-hidden="true">
+        <path d="M18,6 L29,12.5 L29,25.5 L18,32 L7,25.5 L7,12.5Z" fill="#eef4fb"/>
+        <path d="M18,6 L29,12.5 L18,19 L7,12.5Z" fill="#dae6f5"/>
+        <path d="M18,19 L29,12.5 L29,25.5 L18,32Z" fill="#c8d9ed"/>
+        <g stroke="#1d6fd8" stroke-width="1.6" fill="none" stroke-linejoin="round">
+          <path d="M18,6 L29,12.5 L29,25.5 L18,32 L7,25.5 L7,12.5Z"/>
+          <line x1="18" y1="6" x2="18" y2="19"/>
+          <line x1="7" y1="12.5" x2="18" y2="19"/>
+          <line x1="29" y1="12.5" x2="18" y2="19"/>
+        </g>
+        <path d="M18,1.5 L19.4,5.2 L23.4,5.2 L20.2,7.5 L21.3,11.2 L18,9 L14.7,11.2 L15.8,7.5 L12.6,5.2 L16.6,5.2Z" fill="#E8B731"/>
+        <path d="M7,25.5 Q4,29 2,33" stroke="#D4A843" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <line x1="7" y1="17.5" x2="29" y2="17.5" stroke="#1d6fd8" stroke-width="0.5" opacity="0.2"/>
+        <line x1="7" y1="21.5" x2="29" y2="21.5" stroke="#1d6fd8" stroke-width="0.5" opacity="0.2"/>
+      </svg>
+      <span class="brand-text"><span class="brand-name">K.A.D.A.B.R.A</span><span class="brand-sub">Konstruktion Am Desktop: Alle Bauteile Rendern &amp; Ausgeben</span></span>
+    </span>
     <button data-act="undo" title="Rückgängig (Strg+Z)">↶ Rückgängig</button>
     <button data-act="redo" title="Wiederholen (Strg+Y)">↷</button>
     <span class="sep"></span>
@@ -555,7 +576,7 @@ function fixTJunctions(polys){
 const undoStack=[],redoStack=[];
 let lastState=null;
 const STORE='miniTinkercad.scene.v1';
-function serialize(){return JSON.stringify({app:'mini-tinkercad',version:1,plate,nextId,objects});}
+function serialize(){return JSON.stringify({app:'kadabra',version:1,plate,nextId,objects});}
 function applyState(json){
   const s=JSON.parse(json);
   objects=s.objects||[];
@@ -1027,7 +1048,7 @@ function exportSTL(){
   if(!list.length){alert('Keine Körper zum Exportieren (Bohrungen werden nicht exportiert).');return;}
   let n=0;const rs=list.map(o=>{const r=getRender(o);n+=r.count/3;return r;});
   const buf=new ArrayBuffer(84+n*50),dv=new DataView(buf);
-  const head='Mini-Tinkercad STL (mm)';for(let i=0;i<head.length;i++)dv.setUint8(i,head.charCodeAt(i));
+  const head='KADABRA STL (mm)';for(let i=0;i<head.length;i++)dv.setUint8(i,head.charCodeAt(i));
   dv.setUint32(80,n,true);let off=84;
   for(const r of rs){const T=r.tris;
     for(let i=0;i<T.length;i+=9){
@@ -1086,7 +1107,7 @@ function export3MF(){
   res=`<m:colorgroup id="${gid}">${cols.map(h=>`<m:color color="${h}FF"/>`).join('')}</m:colorgroup>\n`+res;
   const model=`<?xml version="1.0" encoding="UTF-8"?>
 <model unit="millimeter" xml:lang="de-DE" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:m="http://schemas.microsoft.com/3dmanufacturing/material/2015/02">
-<metadata name="Application">Mini-Tinkercad</metadata>
+<metadata name="Application">K.A.D.A.B.R.A</metadata>
 <resources>
 ${res}</resources>
 <build>${build}</build>
@@ -1147,7 +1168,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 document.getElementById('help').addEventListener('click',e=>{if(e.target.id==='help')doAction('help-close');});
 document.getElementById('fileOpen').addEventListener('change',e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
-  f.text().then(t=>{const s=JSON.parse(t);if(!Array.isArray(s.objects))throw new Error('Keine Mini-Tinkercad-Projektdatei');resetScene(t);fitView();}).catch(err=>alert('Öffnen fehlgeschlagen: '+err.message));
+  f.text().then(t=>{const s=JSON.parse(t);if(!Array.isArray(s.objects))throw new Error('Keine K.A.D.A.B.R.A-Projektdatei');resetScene(t);fitView();}).catch(err=>alert('Öffnen fehlgeschlagen: '+err.message));
 });
 document.getElementById('fileStl').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)importSTL(f);});
 document.getElementById('gf').addEventListener('click',e=>{if(e.target.id==='gf')doAction('gf-close');});

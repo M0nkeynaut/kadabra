@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Anleitung · Mini-Tinkercad</title>
+<title>Anleitung · K.A.D.A.B.R.A</title>
 <style>
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -66,12 +66,12 @@ code{background:#f1f3f6;border-radius:4px;padding:0 4px;font-size:13.5px}
   <a href="#hinweis">Über das Projekt</a>
 </nav>
 <main>
-<a class="back" href="mini-tinkercad.html">← Zurück zu Mini-Tinkercad</a>
-<h1>Mini-Tinkercad Anleitung</h1>
+<a class="back" href="kadabra.html">← Zurück zu K.A.D.A.B.R.A</a>
+<h1>K.A.D.A.B.R.A Anleitung</h1>
 <p class="lead">Diese Seite beschreibt die gesamte Bedienung und sammelt Tipps zum Konstruieren und zum 3D-Druck. Sie lässt sich auch ausdrucken.</p>
 
 <h2 id="start">Starten und Speichern</h2>
-<p>Mini-Tinkercad ist eine einzelne HTML-Datei. Du öffnest sie per Doppelklick in Chrome, Edge oder Firefox oder über den Webserver im Heimnetz. Es braucht keine Installation und keine Internetverbindung.</p>
+<p>K.A.D.A.B.R.A ist eine einzelne HTML-Datei. Du öffnest sie per Doppelklick in Chrome, Edge oder Firefox oder über den Webserver im Heimnetz. Es braucht keine Installation und keine Internetverbindung.</p>
 <p>Die Szene wird bei jeder Änderung automatisch im Browser gespeichert. Beim nächsten Öffnen ist sie wieder da. Diese Speicherung gilt aber nur für genau diese Adresse und diesen Browser. Die per Doppelklick geöffnete Datei und die Version auf dem Server teilen sich ihre Szene also nicht, und das Löschen der Browserdaten löscht auch die Szene.</p>
 <p>Für alles, was du behalten willst, nimm deshalb <b>Speichern</b> (<kbd>Strg</kbd>+<kbd>S</kbd>). Das lädt eine Projektdatei <code>projekt.mtc.json</code> herunter, die du mit <b>Öffnen</b> wieder lädst, auch auf einem anderen Rechner. <b>Neu</b> verwirft die aktuelle Szene nach einer Rückfrage.</p>
 
@@ -177,7 +177,7 @@ code{background:#f1f3f6;border-radius:4px;padding:0 4px;font-size:13.5px}
 <tr><th>Format</th><th>Wofür</th></tr>
 <tr><td>STL</td><td>Nur die Form, ohne Farben. Wird von jedem Slicer gelesen. Alle Objekte landen in einer Datei.</td></tr>
 <tr><td>3MF</td><td>Form und Farben. Jedes Objekt ist ein eigenes Teil. Gleiche Farben haben in der ganzen Datei dieselbe Nummer, damit der Slicer sie einem Filament zuordnet.</td></tr>
-<tr><td>Projekt (.mtc.json)</td><td>Zum Weiterbearbeiten in Mini-Tinkercad. Enthält alle Objekte, Gruppen mit ihren Teilen und die Bemalung. Kein Slicer kann es lesen.</td></tr>
+<tr><td>Projekt (.mtc.json)</td><td>Zum Weiterbearbeiten in K.A.D.A.B.R.A. Enthält alle Objekte, Gruppen mit ihren Teilen und die Bemalung. Kein Slicer kann es lesen.</td></tr>
 </table>
 <p>Ist etwas ausgewählt, exportieren STL und 3MF nur die Auswahl. Davor steht dann „Export (Auswahl)“. Bohrungen werden nie exportiert. Die exportierten Netze sind geschlossen (wasserdicht), damit der Slicer keine Reparatur braucht.</p>
 <p>Die Farben stehen in der 3MF-Datei als Farbgruppe der 3MF-Materials-Erweiterung. Creality Print, OrcaSlicer und Bambu Studio sollen diese Form lesen. Getestet ist das mit einem echten Slicer noch nicht. PrusaSlicer übernimmt Farben aus fremden 3MF-Dateien wahrscheinlich nicht.</p>
@@ -263,7 +263,7 @@ code{background:#f1f3f6;border-radius:4px;padding:0 4px;font-size:13.5px}
 <li>Für Beschriftungen ist ein eigenes Text-Objekt in eigener Farbe sauberer als Pinselstriche. Die Kanten werden scharf.</li>
 <li>Kleine bemalte Flecken auf vielen Schichten verursachen viele Wechsel. Großflächiger malen oder Farbe auf wenige Schichten beschränken.</li>
 <li>Gleiche Farben über die Farbfelder wiederverwenden, statt sie jedes Mal neu zu wählen. Leicht unterschiedliche Rottöne würde der Slicer als zwei Filamente sehen.</li>
-<li>Die Farben in Mini-Tinkercad sind nur Platzhalter. Welche echte Spule dazugehört, legst du im Slicer fest.</li>
+<li>Die Farben in K.A.D.A.B.R.A sind nur Platzhalter. Welche echte Spule dazugehört, legst du im Slicer fest.</li>
 </ul>
 
 <h2 id="beispiele">Beispiele Schritt für Schritt</h2>
@@ -301,7 +301,7 @@ code{background:#f1f3f6;border-radius:4px;padding:0 4px;font-size:13.5px}
 </ul>
 
 <h2 id="hinweis">Über das Projekt</h2>
-<p>Mini-Tinkercad ist vibe-codet: Der gesamte Code und diese Anleitung wurden von der KI Claude (Anthropic) geschrieben. M0nkeynaut hat die Anforderungen formuliert, die Ergebnisse ausprobiert und über die nächsten Schritte entschieden, den Code aber nicht Zeile für Zeile selbst geschrieben oder geprüft. Kontrolliere Modelle deshalb vor dem Druck im Slicer.</p>
+<p>K.A.D.A.B.R.A ist vibe-codet: Der gesamte Code und diese Anleitung wurden von der KI Claudet (Anthropic) geschrieben. M0nkeynaut hat die Anforderungen formuliert, die Ergebnisse ausprobiert und über die nächsten Schritte entschieden, den Code aber nicht Zeile für Zeile selbst geschrieben oder geprüft. Kontrolliere Modelle deshalb vor dem Druck im Slicer.</p>
 <p>Die Tipps zu Toleranzen und Druck sind übliche Erfahrungswerte für FDM-Drucker und keine Garantie. Dein Drucker, das Material und die Slicer-Einstellungen können andere Werte brauchen.</p>
 </main>
 </div>
